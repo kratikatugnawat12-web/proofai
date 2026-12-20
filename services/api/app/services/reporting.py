@@ -6,12 +6,6 @@ import json
 from datetime import UTC, datetime
 from typing import Any
 
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-
 
 def build_report_snapshot(
     *,
@@ -123,6 +117,12 @@ def _esc(val: Any) -> str:
 
 def render_forensic_pdf(snapshot: dict[str, Any]) -> tuple[bytes, str]:
     """Generate a formal forensic PDF report via ReportLab and return (pdf_bytes, sha256)."""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
         buf,

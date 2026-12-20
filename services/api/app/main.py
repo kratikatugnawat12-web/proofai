@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -22,12 +23,17 @@ logger = logging.getLogger("proofai.api")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     get_settings()
-    # Create tables cleanly if running against local dev/test SQLite or fresh DB
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    async with async_session_factory() as session:
-        await sync_model_registry(session)
-    logger.info("PROOFAI API initialized", extra={"request_id": "startup"})
+    try:
+        async def _init_db() -> None:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+            async with async_session_factory() as session:
+                await sync_model_registry(session)
+
+        await asyncio.wait_for(_init_db(), timeout=25.0)
+        logger.info("PROOFAI API initialized and database synced", extra={"request_id": "startup"})
+    except Exception:
+        logger.exception("PROOFAI startup DB initialization warning", extra={"request_id": "startup"})
     yield
     await engine.dispose()
 

@@ -10,16 +10,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import async_session_factory
-from app.forensics.audio_pipeline import run_audio_forensics
 from app.forensics.context_verification import verify_claims_contextually
 from app.forensics.contracts import ForensicModuleResult
-from app.forensics.document_pipeline import run_document_forensics
 from app.forensics.evidence_engine import aggregate_evidence
-from app.forensics.image_pipeline import run_image_forensics
 from app.forensics.provenance import run_provenance_inspection
 from app.forensics.registry import sync_model_registry
 from app.forensics.text_pipeline import run_text_forensics
-from app.forensics.video_pipeline import run_video_forensics
 from app.models import (
     AnalysisJob,
     AnalysisResult,
@@ -89,12 +85,20 @@ async def execute_investigation_pipeline(
 
         t_stage = time.perf_counter()
         if inv.input_modality == "image" and raw_bytes is not None and uploaded_file is not None:
+            from app.forensics.image_pipeline import run_image_forensics
+
             all_results.extend(run_image_forensics(raw_bytes, uploaded_file.sanitized_filename))
         elif inv.input_modality == "video" and raw_bytes is not None and uploaded_file is not None:
+            from app.forensics.video_pipeline import run_video_forensics
+
             all_results.extend(run_video_forensics(raw_bytes, uploaded_file.sanitized_filename))
         elif inv.input_modality == "audio" and raw_bytes is not None and uploaded_file is not None:
+            from app.forensics.audio_pipeline import run_audio_forensics
+
             all_results.extend(run_audio_forensics(raw_bytes, uploaded_file.sanitized_filename))
         elif inv.input_modality == "document" and raw_bytes is not None and uploaded_file is not None:
+            from app.forensics.document_pipeline import run_document_forensics
+
             doc_res, extracted_claims, extracted_citations = run_document_forensics(
                 raw_bytes, uploaded_file.sanitized_filename
             )
