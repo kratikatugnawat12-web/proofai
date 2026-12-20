@@ -11,7 +11,7 @@ from app.models.identity import (
     UserProfile,
     Workspace,
 )
-from app.models.investigation import Investigation, UploadedFile
+from app.models.investigation import Investigation, StoredBlob, UploadedFile
 from app.models.reporting import Report
 from app.models.verification import ExtractedClaim, ProvenanceRecord, SourceReference
 
@@ -31,6 +31,7 @@ __all__ = [
     "RefreshSession",
     "Report",
     "SourceReference",
+    "StoredBlob",
     "Subscription",
     "UploadedFile",
     "UsageRecord",

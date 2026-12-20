@@ -16,7 +16,7 @@ services:
       - key: CELERY_TASK_ALWAYS_EAGER
         value: "true"
       - key: STORAGE_BACKEND
-        value: local
+        value: database
       - key: LOCAL_STORAGE_DIR
         value: /tmp/proofai_storage
       - key: JWT_SECRET

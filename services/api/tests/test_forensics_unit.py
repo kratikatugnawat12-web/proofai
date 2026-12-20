@@ -76,3 +76,28 @@ def test_text_stylometry_and_unified_evidence_rules():
     assert unified.overall_assessment in ("authenticity_unverified", "ai_generated_indicators")
     assert "detection_evidence" in unified.evidence_summary["pillars"]
     assert "provenance_evidence" in unified.evidence_summary["pillars"]
+
+
+def test_database_storage_backend_roundtrip(tmp_path, monkeypatch):
+    from sqlalchemy import create_engine
+
+    from app.config import get_settings
+    from app.models import Base
+    from app.services.storage import DatabaseStorageBackend, reset_storage_cache
+
+    db_url = f"sqlite:///{tmp_path / 'blobs.db'}"
+    monkeypatch.setenv("SYNC_DATABASE_URL", db_url)
+    monkeypatch.setenv("STORAGE_BACKEND", "database")
+    get_settings.cache_clear()
+    reset_storage_cache()
+
+    eng = create_engine(db_url)
+    Base.metadata.create_all(eng)
+    eng.dispose()
+
+    backend = DatabaseStorageBackend()
+    key = backend.put_bytes("artifacts/org1/inv1/ela.png", b"\x89PNG\r\n\x1a\ntest", "image/png")
+    assert backend.exists(key) is True
+    assert backend.get_bytes(key) == b"\x89PNG\r\n\x1a\ntest"
+    backend.delete_object(key)
+    assert backend.exists(key) is False

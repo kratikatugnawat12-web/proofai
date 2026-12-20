@@ -43,8 +43,8 @@ class Settings(BaseSettings):
     celery_result_backend: str = "redis://127.0.0.1:6379/2"
     celery_task_always_eager: bool = True
 
-    # Storage (S3 / MinIO or local filesystem fallback for dev)
-    storage_backend: Literal["s3", "local"] = "local"
+    # Storage (S3 / MinIO / Cloudflare R2, PostgreSQL blob storage, or local filesystem)
+    storage_backend: Literal["s3", "database", "local"] = "local"
     s3_endpoint_url: str = "http://127.0.0.1:9000"
     s3_public_endpoint_url: str = "http://127.0.0.1:9000"
     s3_access_key: str = ""
