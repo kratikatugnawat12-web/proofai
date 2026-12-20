@@ -57,6 +57,18 @@ def test_provenance_c2pa_jumbf_and_non_penalty():
     assert insp2.claim_generator == "Adobe Photoshop 26.0"
     assert len(insp2.actions) == 1
 
+    # Regression: real C2PA binary CBOR containing DigitalSourceType followed by binary NUL/control bytes
+    binary_c2pa = (
+        plain_bytes
+        + b"jumb\x00\x00c2pa\x00\x04DigitalSourceType\x00\xff\xfedQ\x00\x04\x06"
+        + b"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia\x00\xff"
+    )
+    _, insp3 = run_provenance_inspection(binary_c2pa, "c2pa_ai.jpg", "image/jpeg")
+    assert insp3.c2pa_detected is True
+    ds = insp3.assertions.get("digital_source_type")
+    assert ds == "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
+    assert "\x00" not in str(ds)
+
 
 def test_text_stylometry_and_unified_evidence_rules():
     sample_text = (

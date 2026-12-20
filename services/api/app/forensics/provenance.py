@@ -9,12 +9,27 @@ from typing import Any
 
 from app.forensics.contracts import EvidenceObservation, ForensicModuleResult
 
-XMP_CREATOR_RE = re.compile(rb"xmp:CreatorTool[^>]*>([^<]{1,200})<", re.IGNORECASE)
-XMP_CREATOR_ATTR_RE = re.compile(rb'xmp:CreatorTool="([^"]{1,200})"', re.IGNORECASE)
-XMP_ACTION_RE = re.compile(rb'stEvt:action="([^"]{1,80})"', re.IGNORECASE)
-XMP_SOFTWARE_AGENT_RE = re.compile(rb'stEvt:softwareAgent="([^"]{1,160})"', re.IGNORECASE)
-XMP_WHEN_RE = re.compile(rb'stEvt:when="([^"]{1,80})"', re.IGNORECASE)
-XMP_DIGITAL_SOURCE_RE = re.compile(rb'DigitalSourceType[^>]*["\'>]([^<"\']{1,160})', re.IGNORECASE)
+_SAFE_ATTR = rb"[\x20-\x21\x23-\x3b\x3d\x3f-\x7e]"  # printable ASCII excluding ", <, >
+XMP_CREATOR_RE = re.compile(rb"xmp:CreatorTool[^>]{0,80}>(" + _SAFE_ATTR + rb"{1,180})<", re.IGNORECASE)
+XMP_CREATOR_ATTR_RE = re.compile(rb'xmp:CreatorTool="(' + _SAFE_ATTR + rb'{1,180})"', re.IGNORECASE)
+XMP_ACTION_RE = re.compile(rb'stEvt:action="(' + _SAFE_ATTR + rb'{1,80})"', re.IGNORECASE)
+XMP_SOFTWARE_AGENT_RE = re.compile(rb'stEvt:softwareAgent="(' + _SAFE_ATTR + rb'{1,160})"', re.IGNORECASE)
+XMP_WHEN_RE = re.compile(rb'stEvt:when="(' + _SAFE_ATTR + rb'{1,80})"', re.IGNORECASE)
+IPTC_DIGITAL_SOURCE_URL_RE = re.compile(
+    rb"https?://cv\.iptc\.org/newscodes/digitalsourcetype/[A-Za-z0-9_./-]{2,120}",
+    re.IGNORECASE,
+)
+XMP_DIGITAL_SOURCE_RE = re.compile(
+    rb'DigitalSourceType(?:\s*=\s*"|[^>]{0,40}>)(' + _SAFE_ATTR + rb'{3,160}?)(?:"|<)',
+    re.IGNORECASE,
+)
+
+
+def _clean_text(val: str | None, max_len: int = 220) -> str | None:
+    if not val:
+        return None
+    cleaned = "".join(ch for ch in val if ch >= " " and ch != "\x7f").strip()
+    return cleaned[:max_len] if cleaned else None
 
 
 @dataclass
@@ -35,19 +50,25 @@ def _inspect_xmp_history(data: bytes) -> tuple[str | None, list[dict[str, Any]],
     creator = None
     m1 = XMP_CREATOR_RE.search(data) or XMP_CREATOR_ATTR_RE.search(data)
     if m1:
-        creator = m1.group(1).decode("utf-8", errors="replace").strip()
+        creator = _clean_text(m1.group(1).decode("utf-8", errors="ignore"), 180)
 
     digital_source = None
-    m_ds = XMP_DIGITAL_SOURCE_RE.search(data)
-    if m_ds:
-        digital_source = m_ds.group(1).decode("utf-8", errors="replace").strip()
+    m_iptc = IPTC_DIGITAL_SOURCE_URL_RE.search(data)
+    if m_iptc:
+        digital_source = _clean_text(m_iptc.group(0).decode("utf-8", errors="ignore"), 180)
+    else:
+        m_ds = XMP_DIGITAL_SOURCE_RE.search(data)
+        if m_ds:
+            digital_source = _clean_text(m_ds.group(1).decode("utf-8", errors="ignore"), 180)
 
-    actions_raw = [m.group(1).decode("utf-8", errors="replace") for m in XMP_ACTION_RE.finditer(data)]
-    agents_raw = [m.group(1).decode("utf-8", errors="replace") for m in XMP_SOFTWARE_AGENT_RE.finditer(data)]
-    when_raw = [m.group(1).decode("utf-8", errors="replace") for m in XMP_WHEN_RE.finditer(data)]
+    actions_raw = [_clean_text(m.group(1).decode("utf-8", errors="ignore"), 80) for m in XMP_ACTION_RE.finditer(data)]
+    agents_raw = [_clean_text(m.group(1).decode("utf-8", errors="ignore"), 160) for m in XMP_SOFTWARE_AGENT_RE.finditer(data)]
+    when_raw = [_clean_text(m.group(1).decode("utf-8", errors="ignore"), 80) for m in XMP_WHEN_RE.finditer(data)]
 
     actions: list[dict[str, Any]] = []
     for i, act in enumerate(actions_raw[:25]):
+        if not act:
+            continue
         actions.append(
             {
                 "action": act,

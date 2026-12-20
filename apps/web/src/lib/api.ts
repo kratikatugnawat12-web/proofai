@@ -305,7 +305,8 @@ export async function apiFetch<T>(
 
 export function uploadInvestigationWithProgress(
   formData: FormData,
-  onProgress: (pct: number) => void
+  onProgress: (pct: number) => void,
+  retryOnAuth = true
 ): Promise<{
   id: string;
   reference_code: string;
@@ -325,7 +326,22 @@ export function uploadInvestigationWithProgress(
       }
     };
 
-    xhr.onload = () => {
+    xhr.onload = async () => {
+      if (xhr.status === 401 && retryOnAuth) {
+        try {
+          const refreshRes = await fetch(`${API_BASE}/auth/refresh`, {
+            method: "POST",
+            credentials: "include",
+          });
+          if (refreshRes.ok) {
+            const retried = await uploadInvestigationWithProgress(formData, onProgress, false);
+            resolve(retried);
+            return;
+          }
+        } catch {
+          // fall through to error
+        }
+      }
       try {
         const parsed = JSON.parse(xhr.responseText || "{}");
         if (xhr.status >= 200 && xhr.status < 300) {

@@ -35,6 +35,24 @@ def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+def _sanitize_pg_text(val: str) -> str:
+    """Strip NUL bytes and disallowed control characters that PostgreSQL UTF-8/JSONB rejects."""
+    return "".join(ch for ch in val if ch not in "\x00" and (ch >= " " or ch in "\n\r\t"))
+
+
+def _sanitize_json(obj: Any) -> Any:
+    """Recursively sanitize any dict/list/string payload before writing to PostgreSQL JSONB."""
+    if isinstance(obj, str):
+        return _sanitize_pg_text(obj)
+    if isinstance(obj, dict):
+        return {_sanitize_pg_text(str(k)): _sanitize_json(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize_json(item) for item in obj]
+    if isinstance(obj, tuple):
+        return [_sanitize_json(item) for item in obj]
+    return obj
+
+
 async def execute_investigation_pipeline(
     investigation_id: uuid.UUID,
     db: AsyncSession | None = None,
@@ -142,15 +160,15 @@ async def execute_investigation_pipeline(
                 investigation_id=inv.id,
                 file_id=uploaded_file.id,
                 c2pa_detected=provenance_inspection.c2pa_detected,
-                verification_status=provenance_inspection.verification_status,
+                verification_status=_sanitize_pg_text(provenance_inspection.verification_status),
                 signature_valid=provenance_inspection.signature_valid,
-                claim_generator=provenance_inspection.claim_generator,
-                issuer=provenance_inspection.issuer,
-                signing_time=provenance_inspection.signing_time,
-                actions_json=provenance_inspection.actions,
-                assertions_json=provenance_inspection.assertions,
-                raw_manifest_json=provenance_inspection.raw_manifest,
-                limitations_note=provenance_inspection.limitations_note,
+                claim_generator=_sanitize_pg_text(provenance_inspection.claim_generator) if provenance_inspection.claim_generator else None,
+                issuer=_sanitize_pg_text(provenance_inspection.issuer) if provenance_inspection.issuer else None,
+                signing_time=_sanitize_pg_text(provenance_inspection.signing_time) if provenance_inspection.signing_time else None,
+                actions_json=_sanitize_json(provenance_inspection.actions),
+                assertions_json=_sanitize_json(provenance_inspection.assertions),
+                raw_manifest_json=_sanitize_json(provenance_inspection.raw_manifest),
+                limitations_note=_sanitize_pg_text(provenance_inspection.limitations_note),
             )
             session.add(prov_record)
             prov_job.status = "completed"
@@ -247,16 +265,16 @@ async def execute_investigation_pipeline(
                 investigation_id=inv.id,
                 module_name=mod_res.module_name,
                 detection_model_id=det_model.id if det_model else None,
-                model_name=mod_res.model_name,
-                model_version=mod_res.model_version,
+                model_name=_sanitize_pg_text(mod_res.model_name),
+                model_version=_sanitize_pg_text(mod_res.model_version),
                 execution_status=mod_res.execution_status,
-                prediction_label=mod_res.prediction_label,
+                prediction_label=_sanitize_pg_text(mod_res.prediction_label) if mod_res.prediction_label else None,
                 confidence_score=mod_res.confidence_score,
                 confidence_band=mod_res.confidence_band,
-                observations_json=mod_res.observations,
-                artifacts_json=stored_artifacts,
-                technical_explanation=mod_res.technical_explanation,
-                limitations_json=mod_res.limitations,
+                observations_json=_sanitize_json(mod_res.observations),
+                artifacts_json=_sanitize_json(stored_artifacts),
+                technical_explanation=_sanitize_pg_text(mod_res.technical_explanation),
+                limitations_json=_sanitize_json(mod_res.limitations),
                 duration_ms=mod_res.duration_ms,
             )
             session.add(ar_row)
@@ -270,10 +288,10 @@ async def execute_investigation_pipeline(
                         analysis_result_id=ar_row.id,
                         category=ev.category,
                         severity=ev.severity,
-                        title=ev.title,
-                        detail=ev.detail,
-                        metric_value=ev.metric_value,
-                        location_json=ev.location_json,
+                        title=_sanitize_pg_text(ev.title)[:240],
+                        detail=_sanitize_pg_text(ev.detail),
+                        metric_value=_sanitize_pg_text(ev.metric_value)[:120] if ev.metric_value else None,
+                        location_json=_sanitize_json(ev.location_json) if ev.location_json else None,
                     )
                 )
 
@@ -285,8 +303,8 @@ async def execute_investigation_pipeline(
 
         any_failed = any(r.execution_status == "failed" for r in all_results)
         inv.overall_assessment = unified.overall_assessment
-        inv.evidence_summary_json = unified.evidence_summary
-        inv.summary_verdict_note = unified.summary_note
+        inv.evidence_summary_json = _sanitize_json(unified.evidence_summary)
+        inv.summary_verdict_note = _sanitize_pg_text(unified.summary_note)
         inv.status = "partial" if any_failed else "completed"
         inv.progress_pct = 100
         inv.current_stage = "Completed"
@@ -296,15 +314,16 @@ async def execute_investigation_pipeline(
     except Exception as exc:
         logger.exception("Investigation pipeline failed", extra={"investigation_id": str(investigation_id)})
         try:
+            await session.rollback()
             inv = await session.get(Investigation, investigation_id)
             if inv:
                 inv.status = "failed"
                 inv.current_stage = "Failed"
-                inv.error_message = str(exc)[:1000]
+                inv.error_message = _sanitize_pg_text(str(exc))[:1000]
                 inv.completed_at = _utcnow()
                 await session.commit()
         except Exception:
-            pass
+            await session.rollback()
     finally:
         if owns_session:
             await session.close()
