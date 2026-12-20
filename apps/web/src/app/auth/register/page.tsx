@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { ProofLogo } from "@/components/brand/ProofLogo";
+import { SparkStar, TapeStrip } from "@/components/y2k/ZineGraphics";
 import { apiFetch, ApiError, AuthMeResponse } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
@@ -47,63 +48,68 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#07090D] px-4 py-12 forensic-grid-bg obsidian-radial">
-      <div className="mx-auto w-full max-w-md">
-        <div className="mb-8 text-center">
+    <div className="xerox-noise relative flex min-h-screen flex-col justify-center overflow-hidden bg-[#080808] px-4 py-12">
+      <div
+        aria-hidden="true"
+        className="halftone-blue pointer-events-none absolute -left-12 top-0 h-full w-1/3 opacity-25"
+      />
+      <div className="relative mx-auto w-full max-w-md">
+        <div className="mb-7 text-center">
           <Link href="/" className="inline-block">
             <ProofLogo size="lg" />
           </Link>
-          <p className="mt-3 text-sm text-[#98A2B3]">
-            Provision your isolated forensic intelligence workspace
-          </p>
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <TapeStrip label="PROVISION ISOLATED LAB WORKSPACE" className="rotate-1" />
+            <SparkStar className="h-6 w-6" fill="#FF168C" />
+          </div>
         </div>
 
-        <div className="surface-panel rounded-xl p-7 shadow-2xl">
+        <div className="border-2 border-[#F1EEE8] bg-[#0D0D10] p-7 shadow-[8px_8px_0px_#B5FF00]">
           {devVerifyToken ? (
             <div className="space-y-4">
-              <div className="flex items-start gap-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-200">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <div className="flex items-start gap-2.5 border-2 border-[#B5FF00] bg-[#B5FF00]/10 p-4 font-mono text-xs text-[#F1EEE8]">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B5FF00]" />
                 <div>
-                  <div className="font-semibold text-white">Workspace Provisioned</div>
-                  <p className="mt-1 text-emerald-200/90">
-                    Your account is active. You can verify your email immediately using the local
-                    verification token below or proceed straight to the dashboard.
+                  <div className="font-bold uppercase text-[#B5FF00]">Workspace Provisioned</div>
+                  <p className="mt-1 font-sans text-[#D2CEC8]">
+                    Your account is active. Verify your email using the local token below or enter
+                    the forensic console immediately.
                   </p>
                 </div>
               </div>
-              <div className="rounded-lg border border-white/10 bg-[#080B10] p-3">
-                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#667085]">
+              <div className="border-2 border-white/15 bg-[#080808] p-3">
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFE600]">
                   Local Verification Token
                 </div>
-                <div className="mt-1 break-all font-mono text-xs text-[#CBD5E1]">{devVerifyToken}</div>
+                <div className="mt-1 break-all font-mono text-xs text-[#F1EEE8]">{devVerifyToken}</div>
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2.5">
                 <Link
                   href={`/auth/verify-email?token=${encodeURIComponent(devVerifyToken)}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-200 hover:bg-emerald-500/25"
+                  className="border-2 border-[#B5FF00] bg-[#B5FF00]/15 px-4 py-2.5 text-center font-mono text-xs font-bold uppercase text-[#B5FF00] hover:bg-[#B5FF00] hover:text-[#080808]"
                 >
                   Verify Email Address Now
                 </Link>
                 <button
                   type="button"
                   onClick={() => router.push("/dashboard")}
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-[#7C6BFF] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#6B58F5]"
+                  className="inline-flex items-center justify-center gap-2 border-2 border-[#080808] bg-[#FF168C] px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#080808]"
                 >
-                  Continue to Dashboard <ArrowRight className="h-3.5 w-3.5" />
+                  Continue to Console <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                <div className="flex items-start gap-2.5 border-2 border-[#E51B32] bg-[#E51B32]/15 p-3 font-mono text-xs text-[#F1EEE8]">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E51B32]" />
                   <span>{error}</span>
                 </div>
               )}
 
               <div>
-                <label htmlFor="fullName" className="block text-xs font-medium text-[#CBD5E1]">
+                <label htmlFor="fullName" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFE600]">
                   Full Name
                 </label>
                 <input
@@ -114,12 +120,12 @@ export default function RegisterPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Elena Vance"
-                  className="mt-1.5 w-full rounded-md border border-white/10 bg-[#080B10] px-3.5 py-2.5 text-sm text-white placeholder-[#667085] focus:border-[#7C6BFF] focus:outline-none"
+                  className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#B5FF00] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-xs font-medium text-[#CBD5E1]">
+                <label htmlFor="email" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFE600]">
                   Work Email
                 </label>
                 <input
@@ -129,14 +135,13 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="analyst@organization.com"
-                  className="mt-1.5 w-full rounded-md border border-white/10 bg-[#080B10] px-3.5 py-2.5 text-sm text-white placeholder-[#667085] focus:border-[#7C6BFF] focus:outline-none"
+                  className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#B5FF00] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="orgName" className="block text-xs font-medium text-[#CBD5E1]">
-                  Organization / Newsroom / Team{" "}
-                  <span className="text-[#667085]">(optional)</span>
+                <label htmlFor="orgName" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFE600]">
+                  Organization / Desk <span className="text-[#A8A5A2]">(optional)</span>
                 </label>
                 <input
                   id="orgName"
@@ -144,13 +149,13 @@ export default function RegisterPage() {
                   value={orgName}
                   onChange={(e) => setOrgName(e.target.value)}
                   placeholder="Vance Digital Forensics"
-                  className="mt-1.5 w-full rounded-md border border-white/10 bg-[#080B10] px-3.5 py-2.5 text-sm text-white placeholder-[#667085] focus:border-[#7C6BFF] focus:outline-none"
+                  className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#B5FF00] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-xs font-medium text-[#CBD5E1]">
-                  Password <span className="text-[#667085]">(min. 10 characters)</span>
+                <label htmlFor="password" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFE600]">
+                  Password <span className="text-[#A8A5A2]">(min. 10 chars)</span>
                 </label>
                 <input
                   id="password"
@@ -159,15 +164,15 @@ export default function RegisterPage() {
                   minLength={10}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Use a strong passphrase"
-                  className="mt-1.5 w-full rounded-md border border-white/10 bg-[#080B10] px-3.5 py-2.5 text-sm text-white placeholder-[#667085] focus:border-[#7C6BFF] focus:outline-none"
+                  placeholder="Strong passphrase"
+                  className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#B5FF00] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#7C6BFF] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#6B58F5] disabled:opacity-60"
+                className="punk-shadow-pink mt-2 inline-flex w-full items-center justify-center gap-2 border-2 border-[#080808] bg-[#B5FF00] px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#080808] disabled:opacity-60"
               >
                 {submitting ? (
                   <>
@@ -182,10 +187,10 @@ export default function RegisterPage() {
             </form>
           )}
 
-          <div className="mt-6 border-t border-white/[0.07] pt-5 text-center text-xs text-[#98A2B3]">
-            Already have an account?{" "}
-            <Link href="/auth/login" className="font-medium text-[#7C6BFF] hover:text-[#A396FF]">
-              Sign in
+          <div className="mt-6 border-t border-white/15 pt-5 text-center font-mono text-xs text-[#A8A5A2]">
+            ALREADY REGISTERED?{" "}
+            <Link href="/auth/login" className="font-bold text-[#B5FF00] hover:text-[#FFE600]">
+              SIGN IN &rarr;
             </Link>
           </div>
         </div>

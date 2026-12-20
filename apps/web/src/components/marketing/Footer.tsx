@@ -1,64 +1,86 @@
 import React from "react";
 import Link from "next/link";
 import { ProofLogo } from "@/components/brand/ProofLogo";
+import { ForensicStamp, SparkStar, TornPaperEdge } from "@/components/y2k/ZineGraphics";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/[0.07] bg-[#06080C]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
-          <div className="md:col-span-1">
-            <ProofLogo size="md" showTagline />
-            <p className="mt-4 text-xs leading-relaxed text-[#667085]">
-              Digital Content Authenticity &amp; Forensic Intelligence. Built to inspect signals,
-              provenance credentials, and verifiable context without black-box claims.
+    <footer className="relative overflow-hidden bg-[#080808] text-[#F1EEE8]">
+      <TornPaperEdge fill="#FF168C" className="h-6 w-full" />
+      <div className="border-b-2 border-[#080808] bg-[#FF168C] px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#080808]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+          <span>PROOFAI // DIGITAL CONTENT AUTHENTICITY LAB</span>
+          <span>TRUST WHAT YOU CAN VERIFY // ZERO FABRICATED SCORES</span>
+        </div>
+      </div>
+
+      <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-14 sm:px-6 lg:px-8">
+        {/* Oversized cropped background display word */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none overflow-hidden font-display text-[18vw] leading-[0.82] text-[#F1EEE8]/[0.04]"
+        >
+          PROOFAI
+        </div>
+
+        <div className="-mt-6 grid grid-cols-1 gap-10 md:grid-cols-12 sm:-mt-16">
+          <div className="md:col-span-4">
+            <ProofLogo size="lg" showTagline />
+            <p className="mt-4 max-w-sm text-xs leading-relaxed text-[#A8A5A2]">
+              An experimental digital content forensics laboratory. Built to separate signal
+              detection, metadata inspection, cryptographic C2PA provenance, and verifiable
+              contextual evidence.
             </p>
-            <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#7C6BFF]">
-              Trust What You Can Verify.
-            </p>
+            <div className="mt-5 flex items-center gap-4">
+              <ForensicStamp
+                topText="EVIDENCE FIRST"
+                bottomText="NO BLACK BOX"
+                color="#B5FF00"
+                className="h-20 w-20 -rotate-6"
+              />
+              <SparkStar className="h-10 w-10" fill="#FFE600" />
+            </div>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EEF1F7]">
-              Platform
+          <div className="md:col-span-3">
+            <h3 className="inline-block border-b-2 border-[#B5FF00] pb-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#B5FF00]">
+              01 // Platform
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#98A2B3]">
-              <li><Link href="/product" className="hover:text-white transition-colors">Capabilities</Link></li>
-              <li><Link href="/how-it-works" className="hover:text-white transition-colors">How It Works</Link></li>
-              <li><Link href="/use-cases" className="hover:text-white transition-colors">Use Cases</Link></li>
-              <li><Link href="/pricing" className="hover:text-white transition-colors">Pricing</Link></li>
+            <ul className="mt-4 space-y-2.5 font-mono text-xs uppercase tracking-[0.08em] text-[#F1EEE8]">
+              <li><Link href="/product" className="hover:text-[#FF168C]">Capabilities</Link></li>
+              <li><Link href="/how-it-works" className="hover:text-[#FF168C]">How It Works</Link></li>
+              <li><Link href="/use-cases" className="hover:text-[#FF168C]">Use Cases</Link></li>
+              <li><Link href="/pricing" className="hover:text-[#FF168C]">Pricing Tiers</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EEF1F7]">
-              Trust &amp; Architecture
+          <div className="md:col-span-3">
+            <h3 className="inline-block border-b-2 border-[#FF168C] pb-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF168C]">
+              02 // Lab &amp; Trust
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#98A2B3]">
-              <li><Link href="/security" className="hover:text-white transition-colors">Security &amp; Privacy</Link></li>
-              <li><Link href="/about" className="hover:text-white transition-colors">Epistemic Principles</Link></li>
-              <li><Link href="/dashboard/new" className="hover:text-white transition-colors">Investigation Workbench</Link></li>
-              <li><Link href="/dashboard/provenance" className="hover:text-white transition-colors">C2PA Provenance Explorer</Link></li>
+            <ul className="mt-4 space-y-2.5 font-mono text-xs uppercase tracking-[0.08em] text-[#F1EEE8]">
+              <li><Link href="/security" className="hover:text-[#B5FF00]">Security &amp; Privacy</Link></li>
+              <li><Link href="/about" className="hover:text-[#B5FF00]">Epistemic Manifesto</Link></li>
+              <li><Link href="/dashboard/new" className="hover:text-[#B5FF00]">New Investigation</Link></li>
+              <li><Link href="/dashboard/provenance" className="hover:text-[#B5FF00]">C2PA Explorer</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EEF1F7]">
-              Access
+          <div className="md:col-span-2">
+            <h3 className="inline-block border-b-2 border-[#FFE600] pb-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#FFE600]">
+              03 // Access
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#98A2B3]">
-              <li><Link href="/auth/register" className="hover:text-white transition-colors">Create Account</Link></li>
-              <li><Link href="/auth/login" className="hover:text-white transition-colors">Analyst Sign In</Link></li>
-              <li><Link href="/auth/forgot-password" className="hover:text-white transition-colors">Password Recovery</Link></li>
+            <ul className="mt-4 space-y-2.5 font-mono text-xs uppercase tracking-[0.08em] text-[#F1EEE8]">
+              <li><Link href="/auth/register" className="hover:text-[#FFE600]">Create Account</Link></li>
+              <li><Link href="/auth/login" className="hover:text-[#FFE600]">Analyst Sign In</Link></li>
+              <li><Link href="/auth/forgot-password" className="hover:text-[#FFE600]">Reset Password</Link></li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/[0.06] pt-6 text-xs text-[#667085] sm:flex-row sm:items-center">
-          <p>&copy; {new Date().getFullYear()} PROOFAI. Digital Trust. Authenticity. Intelligence.</p>
-          <p className="font-mono text-[11px] text-[#667085]">
-            Evidence-first forensics &bull; Zero fabricated scores
-          </p>
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t-2 border-white/15 pt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A8A5A2] sm:flex-row sm:items-center">
+          <p>&copy; {new Date().getFullYear()} PROOFAI. DIGITAL TRUST. AUTHENTICITY. INTELLIGENCE.</p>
+          <p className="text-[#FFE600]">PRINTED IN DIGITAL INK // EVIDENCE OVER HYPE</p>
         </div>
       </div>
     </footer>

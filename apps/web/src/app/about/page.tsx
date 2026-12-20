@@ -3,87 +3,97 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Compass, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/marketing/Navbar";
 import { Footer } from "@/components/marketing/Footer";
+import { ForensicStamp, SparkStar, TapeStrip } from "@/components/y2k/ZineGraphics";
 
 const PRINCIPLES = [
   {
-    title: "1. Synthetic does not automatically mean false",
-    body: "Generative tools are widely used in legitimate design, visualization, accessibility, and editorial production. PROOFAI separates synthetic generation indicators from factual truthfulness.",
+    num: "01",
+    title: "Synthetic does not automatically mean false",
+    body: "Generative tools are used legitimately across design, visualization, accessibility, and editorial work. PROOFAI separates synthetic indicators from factual accuracy.",
   },
   {
-    title: "2. Missing provenance never proves manipulation",
-    body: "The vast majority of authentic camera photos and recordings do not yet carry C2PA manifests—and most social platforms strip metadata on upload. PROOFAI records missing provenance neutrally.",
+    num: "02",
+    title: "Missing provenance never proves manipulation",
+    body: "Most authentic camera photos do not carry C2PA manifests—and social platforms routinely strip metadata. PROOFAI logs missing credentials neutrally.",
   },
   {
-    title: "3. Zero fabricated probabilities or silent fallbacks",
-    body: "When an optional neural classifier weight is absent or an external fact-check connector is unconfigured, PROOFAI explicitly marks that module UNAVAILABLE instead of fabricating a score.",
+    num: "03",
+    title: "Zero fabricated probabilities or silent fallbacks",
+    body: "When optional neural weights or external search connectors are unconfigured, PROOFAI explicitly logs UNAVAILABLE rather than faking a percentage.",
   },
   {
-    title: "4. Every conclusion requires traceable evidence & limitations",
-    body: "Forensic conclusions are structured into Detection, Metadata, Provenance, and Contextual pillars, accompanied by model versions, raw metrics, and documented edge cases.",
+    num: "04",
+    title: "Every conclusion requires evidence & limitations",
+    body: "Findings are separated into Detection, Metadata, Provenance, and Contextual pillars with model versions, raw metrics, and documented edge cases.",
   },
 ];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#07090D] text-[#EEF1F7]">
+    <div className="min-h-screen bg-[#080808] text-[#F1EEE8]">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7C6BFF]">
-          Mission &amp; Epistemic Standard
+      <main className="xerox-noise mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <TapeStrip label="06 // EPISTEMIC MANIFESTO" className="-rotate-1" />
+          <SparkStar className="h-7 w-7" fill="#FFE600" />
         </div>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">
-          Building verifiable infrastructure for digital trust.
+        <h1 className="mt-5 font-display text-5xl uppercase leading-[0.9] text-[#F1EEE8] text-misregister sm:text-7xl">
+          BUILDING VERIFIABLE INFRASTRUCTURE FOR DIGITAL TRUST.
         </h1>
-        <p className="mt-5 text-base leading-relaxed text-[#98A2B3]">
-          PROOFAI was founded on a direct engineering conviction: as synthetic media becomes
-          indistinguishable to the naked eye, society does not need another opaque &ldquo;AI
-          percentage meter.&rdquo; It needs rigorous, inspectable digital forensic intelligence
-          that respects scientific uncertainty and strengthens human judgment.
+        <p className="mt-5 border-l-4 border-[#FF168C] pl-4 text-base leading-relaxed text-[#D2CEC8]">
+          PROOFAI was built on a direct conviction: as synthetic media becomes indistinguishable to
+          the eye, society does not need another opaque &ldquo;AI percentage meter.&rdquo; It needs
+          inspectable digital forensic intelligence that respects scientific uncertainty and
+          empowers human judgment.
         </p>
 
-        <div className="mt-12 rounded-xl border border-white/[0.08] bg-[#0D1017] p-7">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#3B82F6]">
-            <Compass className="h-4 w-4" /> Core Epistemic Commitments
+        <div className="mt-12 border-2 border-[#B5FF00] bg-[#0D0E0A] p-7 shadow-[8px_8px_0px_#142DFF]">
+          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#B5FF00]">
+            <Compass className="h-4 w-4" /> FOUR NON-NEGOTIABLE EPISTEMIC RULES
           </div>
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
             {PRINCIPLES.map((p) => (
-              <div key={p.title} className="rounded-lg border border-white/[0.06] bg-[#080B10] p-5">
-                <h2 className="text-sm font-semibold text-white">{p.title}</h2>
-                <p className="mt-2 text-xs leading-relaxed text-[#98A2B3]">{p.body}</p>
+              <div key={p.num} className="border-2 border-white/15 bg-[#080808] p-5">
+                <div className="font-mono text-xs font-bold text-[#FF168C]">RULE {p.num}</div>
+                <h2 className="mt-1.5 font-display text-xl uppercase tracking-wide text-[#F1EEE8]">
+                  {p.title}
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-[#A8A5A2]">{p.body}</p>
               </div>
             ))}
           </div>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="surface-card rounded-xl p-6">
-            <ShieldCheck className="h-5 w-5 text-emerald-400" />
-            <h3 className="mt-3 text-base font-semibold text-white">Open-Standards Alignment</h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#98A2B3]">
-              PROOFAI aligns with emerging Coalition for Content Provenance and Authenticity (C2PA)
-              and IPTC DigitalSourceType standards while remaining realistic about legacy media
-              ecosystems where provenance is routinely stripped.
+          <div className="border-2 border-[#080808] bg-[#F1EEE8] p-6 text-[#080808] shadow-[6px_6px_0px_#FF168C]">
+            <ShieldCheck className="h-6 w-6 text-[#E51B32]" />
+            <h3 className="mt-3 font-display text-2xl uppercase">Open-Standards Alignment</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#080808]/80">
+              Aligned with C2PA Content Credentials and IPTC DigitalSourceType standards while
+              remaining realistic about legacy ecosystems where metadata is routinely stripped.
             </p>
           </div>
-          <div className="surface-card rounded-xl p-6">
-            <CheckCircle2 className="h-5 w-5 text-[#7C6BFF]" />
-            <h3 className="mt-3 text-base font-semibold text-white">Modular, Replaceable ML</h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#98A2B3]">
-              Generative architectures evolve rapidly. PROOFAI decouples deterministic signal
-              forensics from versioned neural classifier contracts so enterprises can plug in new
-              vision, audio, or language weights without rewriting investigation workflows.
+          <div className="border-2 border-[#080808] bg-[#FFE600] p-6 text-[#080808] shadow-[6px_6px_0px_#142DFF]">
+            <CheckCircle2 className="h-6 w-6 text-[#080808]" />
+            <h3 className="mt-3 font-display text-2xl uppercase">Modular, Replaceable ML</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#080808]/80">
+              Decouples deterministic forensics from versioned neural classifier contracts so teams
+              can plug in new ViT, Xception, Wav2Vec2, or transformer weights without rewrites.
             </p>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-8">
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7C6BFF]">
-            Trust What You Can Verify.
-          </p>
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t-2 border-white/15 pt-8">
+          <div className="flex items-center gap-4">
+            <ForensicStamp topText="TRUST WHAT" bottomText="YOU VERIFY" color="#B5FF00" className="h-20 w-20 -rotate-6" />
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#FFE600]">
+              DIGITAL TRUST &middot; AUTHENTICITY &middot; INTELLIGENCE
+            </span>
+          </div>
           <Link
             href="/auth/register"
-            className="inline-flex items-center gap-2 rounded-md bg-[#7C6BFF] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#6B58F5]"
+            className="punk-shadow-pink inline-flex items-center gap-2 border-2 border-[#080808] bg-[#B5FF00] px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#080808]"
           >
             Start an Investigation <ArrowRight className="h-4 w-4" />
           </Link>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Info } from "lucide-react";
 import { Navbar } from "@/components/marketing/Navbar";
 import { Footer } from "@/components/marketing/Footer";
+import { SparkStar, TapeStrip } from "@/components/y2k/ZineGraphics";
 import { apiFetch, PlanTier } from "@/lib/api";
 
 export default function PricingPage() {
@@ -20,32 +21,33 @@ export default function PricingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#07090D] text-[#EEF1F7]">
+    <div className="min-h-screen bg-[#080808] text-[#F1EEE8]">
       <Navbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <main className="xerox-noise mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7C6BFF]">
-              Configurable SaaS Tiers
+            <div className="flex items-center gap-3">
+              <TapeStrip label="05 // CONFIGURABLE SAAS TIERS" className="-rotate-1" />
+              <SparkStar className="h-7 w-7" fill="#B5FF00" />
             </div>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">
-              Predictable capacity for digital forensics.
+            <h1 className="mt-5 font-display text-5xl uppercase leading-[0.9] text-[#F1EEE8] text-misregister sm:text-7xl">
+              PREDICTABLE CAPACITY FOR DIGITAL FORENSICS.
             </h1>
-            <p className="mt-4 text-base text-[#98A2B3]">
-              Every tier includes real deterministic forensics, C2PA inspection, and hashed PDF
-              reporting. Pricing configuration is served directly from the backend plan registry.
+            <p className="mt-4 text-sm text-[#D2CEC8] sm:text-base">
+              Served directly from the live backend plan registry (`/api/v1/billing/plans`). Every
+              tier includes real deterministic forensics, C2PA inspection, and hashed PDF reports.
             </p>
           </div>
 
-          <div className="inline-flex rounded-lg border border-white/10 bg-[#0D1017] p-1">
+          <div className="inline-flex border-2 border-[#F1EEE8] bg-[#080808] p-1 shadow-[4px_4px_0px_#FF168C]">
             <button
               type="button"
               onClick={() => setBillingCycle("monthly")}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] transition-colors ${
                 billingCycle === "monthly"
-                  ? "bg-[#7C6BFF] text-white"
-                  : "text-[#98A2B3] hover:text-white"
+                  ? "bg-[#B5FF00] text-[#080808]"
+                  : "text-[#F1EEE8] hover:text-[#FFE600]"
               }`}
             >
               Monthly
@@ -53,13 +55,13 @@ export default function PricingPage() {
             <button
               type="button"
               onClick={() => setBillingCycle("annual")}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] transition-colors ${
                 billingCycle === "annual"
-                  ? "bg-[#7C6BFF] text-white"
-                  : "text-[#98A2B3] hover:text-white"
+                  ? "bg-[#B5FF00] text-[#080808]"
+                  : "text-[#F1EEE8] hover:text-[#FFE600]"
               }`}
             >
-              Annual (Save ~18%)
+              Annual (-18%)
             </button>
           </div>
         </div>
@@ -67,7 +69,7 @@ export default function PricingPage() {
         {loading ? (
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="h-96 animate-pulse rounded-xl border border-white/[0.06] bg-[#0D1017]" />
+              <div key={n} className="h-96 animate-pulse border-2 border-white/15 bg-[#101014]" />
             ))}
           </div>
         ) : (
@@ -78,53 +80,69 @@ export default function PricingPage() {
               return (
                 <div
                   key={plan.id}
-                  className={`flex flex-col justify-between rounded-xl border p-6 ${
+                  className={`flex flex-col justify-between border-2 p-6 ${
                     plan.highlighted
-                      ? "border-[#7C6BFF]/55 bg-[#101422] shadow-[0_0_40px_rgba(124,107,255,0.12)]"
-                      : "border-white/[0.08] bg-[#0D1017]"
+                      ? "border-[#080808] bg-[#FFE600] text-[#080808] shadow-[8px_8px_0px_#FF168C]"
+                      : "border-[#F1EEE8]/30 bg-[#0E0E11] text-[#F1EEE8] shadow-[6px_6px_0px_#142DFF]"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-lg font-semibold text-white">{plan.name}</h2>
+                      <h2 className="font-display text-3xl uppercase tracking-wide">{plan.name}</h2>
                       {plan.highlighted && (
-                        <span className="rounded bg-[#7C6BFF]/20 px-2 py-0.5 font-mono text-[10px] uppercase text-[#C4BAFF]">
-                          Most Popular
+                        <span className="border-2 border-[#080808] bg-[#FF168C] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#080808]">
+                          POPULAR
                         </span>
                       )}
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#98A2B3]">{plan.tagline}</p>
+                    <p
+                      className={`mt-1.5 text-xs leading-relaxed ${
+                        plan.highlighted ? "text-[#080808]/80" : "text-[#A8A5A2]"
+                      }`}
+                    >
+                      {plan.tagline}
+                    </p>
 
                     <div className="mt-6 flex items-baseline gap-1">
-                      <span className="text-4xl font-semibold tracking-tight text-white">
-                        {price === null ? "Custom" : `$${price}`}
+                      <span className="font-display text-5xl">
+                        {price === null ? "CUSTOM" : `$${price}`}
                       </span>
                       {price !== null && (
-                        <span className="text-xs text-[#667085]">
-                          /month{billingCycle === "annual" && price > 0 ? " billed annually" : ""}
+                        <span className="font-mono text-[11px] uppercase opacity-75">
+                          /MO{billingCycle === "annual" && price > 0 ? " ANNUAL" : ""}
                         </span>
                       )}
                     </div>
 
-                    <div className="mt-5 grid grid-cols-2 gap-2 rounded-lg border border-white/[0.06] bg-[#080B10] p-3 font-mono text-[11px]">
+                    <div
+                      className={`mt-5 grid grid-cols-2 gap-2 border-2 p-3 font-mono text-[11px] ${
+                        plan.highlighted
+                          ? "border-[#080808] bg-[#F1EEE8] text-[#080808]"
+                          : "border-white/15 bg-[#080808] text-[#F1EEE8]"
+                      }`}
+                    >
                       <div>
-                        <div className="text-[#667085]">Quota</div>
-                        <div className="mt-0.5 text-white">
+                        <div className="opacity-65">QUOTA</div>
+                        <div className="mt-0.5 font-bold">
                           {plan.monthly_investigation_limit === -1
-                            ? "Custom"
-                            : `${plan.monthly_investigation_limit}/mo`}
+                            ? "CUSTOM"
+                            : `${plan.monthly_investigation_limit}/MO`}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[#667085]">Max Upload</div>
-                        <div className="mt-0.5 text-white">{plan.max_upload_mb} MB</div>
+                        <div className="opacity-65">MAX FILE</div>
+                        <div className="mt-0.5 font-bold">{plan.max_upload_mb} MB</div>
                       </div>
                     </div>
 
-                    <ul className="mt-6 space-y-2.5 text-xs text-[#CBD5E1]">
+                    <ul className="mt-6 space-y-2.5 text-xs">
                       {plan.features.map((f) => (
                         <li key={f} className="flex items-start gap-2">
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C6BFF]" />
+                          <CheckCircle2
+                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                              plan.highlighted ? "text-[#080808]" : "text-[#B5FF00]"
+                            }`}
+                          />
                           <span>{f}</span>
                         </li>
                       ))}
@@ -133,17 +151,17 @@ export default function PricingPage() {
 
                   <Link
                     href={plan.id === "ENTERPRISE" ? "/security" : "/auth/register"}
-                    className={`mt-8 inline-flex items-center justify-center gap-1.5 rounded-md px-4 py-2.5 text-xs font-medium transition-colors ${
+                    className={`mt-8 inline-flex items-center justify-center gap-1.5 border-2 border-[#080808] px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.12em] transition-colors ${
                       plan.highlighted
-                        ? "bg-[#7C6BFF] text-white hover:bg-[#6B58F5]"
-                        : "border border-white/12 bg-white/[0.03] text-white hover:bg-white/[0.07]"
+                        ? "bg-[#080808] text-[#FFE600] hover:bg-[#FF168C] hover:text-[#080808]"
+                        : "bg-[#B5FF00] text-[#080808] hover:bg-[#FF168C]"
                     }`}
                   >
                     {plan.id === "FREE"
                       ? "Create Free Account"
                       : plan.id === "ENTERPRISE"
-                      ? "Enterprise Deployment Specs"
-                      : `Start with ${plan.name}`}
+                      ? "Enterprise Specs"
+                      : `Start ${plan.name}`}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -152,11 +170,12 @@ export default function PricingPage() {
           </div>
         )}
 
-        <div className="mt-10 flex items-start gap-3 rounded-xl border border-white/[0.07] bg-[#0C0F16] p-5 text-xs text-[#98A2B3]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#3B82F6]" />
+        <div className="mt-10 flex items-start gap-3 border-2 border-[#B5FF00] bg-[#0D1009] p-5 font-mono text-xs text-[#F1EEE8]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B5FF00]" />
           <p>
-            Stripe live checkout activates automatically when <span className="font-mono text-white">STRIPE_SECRET_KEY</span>{" "}
-            and <span className="font-mono text-white">STRIPE_PRICE_*</span> environment variables are provisioned.
+            Stripe live checkout activates automatically when{" "}
+            <span className="bg-[#FFE600] px-1 text-[#080808]">STRIPE_SECRET_KEY</span> and{" "}
+            <span className="bg-[#FFE600] px-1 text-[#080808]">STRIPE_PRICE_*</span> are configured.
             PROOFAI never simulates fake billing transactions.
           </p>
         </div>

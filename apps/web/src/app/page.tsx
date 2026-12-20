@@ -2,113 +2,122 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
-  AudioLines,
   Building2,
   CheckCircle2,
   ChevronDown,
-  FileSearch,
-  FileText,
-  Film,
+  FileCheck2,
   Fingerprint,
   GraduationCap,
-  Image as ImageIcon,
-  Layers,
   Lock,
+  Microscope,
   Newspaper,
   Scale,
-  Shield,
   ShieldAlert,
-  Microscope,
 } from "lucide-react";
 import { Navbar } from "@/components/marketing/Navbar";
 import { Footer } from "@/components/marketing/Footer";
 import { HeroForensicVisual } from "@/components/marketing/HeroForensicVisual";
+import { Stage3DCard } from "@/components/y2k/Stage3DCard";
+import {
+  ComicBurst,
+  ForensicStamp,
+  HandStarOutline,
+  MarkerScribble,
+  SparkStar,
+  TapeStrip,
+  TornPaperEdge,
+  ZineMarquee,
+} from "@/components/y2k/ZineGraphics";
 import { apiFetch, PlanTier } from "@/lib/api";
 
-const CAPABILITIES = [
-  {
-    icon: ImageIcon,
-    title: "Image Signal Forensics",
-    desc: "EXIF container auditing, JPEG Error Level Analysis (ELA) heatmaps, 2D-FFT spectral anomaly profiling, and block Laplacian noise variance.",
-  },
-  {
-    icon: Film,
-    title: "Video Temporal & Facial Analysis",
-    desc: "Uniform keyframe extraction, temporal luminance jump detection, and facial-region sharpness consistency tracking across sampled frames.",
-  },
-  {
-    icon: AudioLines,
-    title: "Audio & Voice Forensics",
-    desc: "Container metadata inspection, STFT spectrogram rendering, high-frequency vocoder cutoff analysis, and digital silence floor profiling.",
-  },
-  {
-    icon: FileText,
-    title: "Text & Document Forensics",
-    desc: "Sentence burstiness, windowed lexical diversity, PDF revision trailer auditing, embedded image hashing, and factual claim extraction.",
-  },
-  {
-    icon: Fingerprint,
-    title: "C2PA Content Credentials",
-    desc: "JUMBF manifest detection, cryptographic verification where supported, IPTC DigitalSourceType checks, and XMP edit history parsing.",
-  },
-  {
-    icon: Layers,
-    title: "Unified Evidence Engine",
-    desc: "Aggregates Detection, Metadata, Provenance, and Context into transparent assessments with confidence bands and explicit limitations.",
-  },
+const SUPPORTED_FORMATS = [
+  "JPG",
+  "JPEG",
+  "PNG",
+  "WEBP",
+  "MP4",
+  "MOV",
+  "MP3",
+  "WAV",
+  "PDF",
+  "TXT",
 ];
 
-const WORKFLOW_STEPS = [
+const EPISTEMIC_STATES = [
+  { label: "PROVENANCE VERIFIED", bg: "bg-[#B5FF00] text-[#080808]" },
+  { label: "AI-GENERATED", bg: "bg-[#FFE600] text-[#080808]" },
+  { label: "POTENTIALLY MANIPULATED", bg: "bg-[#E51B32] text-[#F1EEE8]" },
+  { label: "AUTHENTICITY UNVERIFIED", bg: "bg-[#142DFF] text-[#F1EEE8]" },
+  { label: "INSUFFICIENT EVIDENCE", bg: "bg-[#F1EEE8] text-[#080808]" },
+  { label: "CONTEXTUALLY DISPUTED", bg: "bg-[#FF168C] text-[#080808]" },
+  { label: "POTENTIALLY MISLEADING", bg: "bg-[#080808] text-[#FFE600] border-[#FFE600]" },
+];
+
+const USE_CASES = [
   {
-    step: "01",
-    title: "Secure Ingestion & Validation",
-    desc: "Magic-byte MIME verification, executable rejection, SHA-256 & SHA-512 chain-of-custody hashing, and private object storage.",
+    code: "01",
+    icon: Newspaper,
+    title: "Journalism & Newsrooms",
+    desc: "Triage citizen imagery, leaked PDFs, and viral clips before publication with hashed audit dossiers.",
+    accent: "#FF168C",
   },
   {
-    step: "02",
-    title: "Automatic Modality Routing",
-    desc: "Identifies image, video, audio, PDF document, or plain text payloads and dispatches dedicated forensic pipelines.",
+    code: "02",
+    icon: ShieldAlert,
+    title: "Cybersecurity & Threat Intel",
+    desc: "Investigate voice-cloning phishing audio, synthetic executive impersonation, and tampered PDFs.",
+    accent: "#B5FF00",
   },
   {
-    step: "03",
-    title: "Signal, Provenance & Context Inspection",
-    desc: "Executes deterministic forensics, optional neural classifiers, C2PA/XMP inspection, and factual claim/source analysis.",
+    code: "03",
+    icon: Building2,
+    title: "Enterprise Compliance",
+    desc: "Verify submitted KYC media, claims imagery, and corporate communications without black-box guesses.",
+    accent: "#142DFF",
   },
   {
-    step: "04",
-    title: "Unified Assessment & PDF Report",
-    desc: "Produces an auditable 4-pillar forensic breakdown and cryptographically hashed PDF/JSON intelligence report.",
+    code: "04",
+    icon: Microscope,
+    title: "Digital Forensics & OSINT",
+    desc: "Inspect real ELA heatmaps, 2D-FFT spectra, PDF %%EOF revision trailers, and SHA-256 digests.",
+    accent: "#FFE600",
+  },
+  {
+    code: "05",
+    icon: Scale,
+    title: "Research & Policy Labs",
+    desc: "Audit multimodal synthetic indicators with pinned model versions and explicit UNAVAILABLE logs.",
+    accent: "#E51B32",
+  },
+  {
+    code: "06",
+    icon: GraduationCap,
+    title: "Education & Media Literacy",
+    desc: "Teach how signal forensics, C2PA credentials, and primary source verification work together.",
+    accent: "#F1EEE8",
   },
 ];
 
 const FAQS = [
   {
     q: "Does PROOFAI assume AI-generated content is automatically false?",
-    a: "No. PROOFAI explicitly separates synthetic generation indicators from factual truthfulness. AI-assisted illustrations, translations, or summaries can be factually accurate, while authentic unedited media can still be presented in a misleading context.",
+    a: "No. PROOFAI explicitly separates synthetic generation indicators from factual truthfulness. AI-assisted illustrations, translations, or summaries can be accurate, while unedited camera photos can still be framed misleadingly.",
   },
   {
     q: "What happens when a file has no C2PA Content Credentials?",
-    a: "Most smartphones, cameras, and social media platforms strip or do not yet embed C2PA manifests. PROOFAI records 'No Credentials Found' as a neutral provenance fact and never penalizes a file as manipulated solely for lacking credentials.",
+    a: "Most smartphones, cameras, and social platforms strip or do not yet emit C2PA manifests. PROOFAI records 'No Credentials Found' neutrally and never penalizes a file as manipulated for lacking credentials.",
   },
   {
-    q: "What if a neural detection model is not configured in a deployment?",
-    a: "PROOFAI never fabricates probabilities or hides placeholder heuristics behind a percentage score. Unavailable neural classifiers are explicitly logged as UNAVAILABLE while deterministic forensic modules report their exact measurements.",
+    q: "What if a neural detection model is unavailable in a deployment?",
+    a: "PROOFAI never fabricates probabilities or hides heuristics behind a fake percentage. Unavailable neural classifiers are logged transparently as UNAVAILABLE while deterministic forensics report exact measurements.",
   },
   {
-    q: "Are uploaded files executed or shared publicly?",
-    a: "Uploaded files are never executed, are validated by magic bytes, are stored under randomized private keys scoped to your organization, and can be permanently deleted from storage at any time.",
+    q: "Are uploaded files ever executed or exposed publicly?",
+    a: "Never. Files are validated by binary magic headers, executables are rejected outright, payloads are stored privately per organization, and deletion purges blobs from storage.",
   },
-];
-
-const USE_CASES = [
-  { icon: Newspaper, title: "Journalism & Newsrooms", desc: "Triage citizen-submitted imagery, leaks, and viral clips before publication with verifiable audit trails." },
-  { icon: ShieldAlert, title: "Cybersecurity & Threat Intel", desc: "Investigate voice-cloning social engineering, synthetic executive impersonation, and document tampering." },
-  { icon: Building2, title: "Enterprise Trust & Compliance", desc: "Verify submitted KYC media, insurance claims evidence, and corporate communications integrity." },
-  { icon: Microscope, title: "Digital Forensics & OSINT", desc: "Inspect ELA heatmaps, 2D FFT spectra, PDF revision trailers, and SHA-256 evidence digests." },
-  { icon: Scale, title: "Research & Policy Institutions", desc: "Study multimodal synthetic indicators with explicit model versioning and methodological limitations." },
-  { icon: GraduationCap, title: "Education & Media Literacy", desc: "Demonstrate how signal forensics, provenance standards, and source verification work together." },
 ];
 
 export default function HomePage() {
@@ -122,320 +131,598 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#07090D] text-[#EEF1F7]">
+    <div className="min-h-screen bg-[#080808] text-[#F1EEE8]">
       <Navbar />
 
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-white/[0.06] obsidian-radial forensic-grid-bg">
-        <div className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:px-8 lg:pb-24 lg:pt-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0D1017] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#CBD5E1]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#7C6BFF]" />
-                Digital Trust &bull; Authenticity &bull; Intelligence
+      {/* ========================================================
+          01. ASYMMETRIC Y2K PUNK-POSTER HERO + 3D COLLAGE STAGE
+          ======================================================== */}
+      <section className="xerox-noise relative overflow-hidden border-b-2 border-[#FF168C] bg-[#080808] pb-20 pt-10 lg:pb-28 lg:pt-14">
+        {/* Background cropped repeated poster typography */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-8 top-12 select-none font-display text-[22vw] uppercase leading-[0.8] text-[#FF168C]/[0.06]"
+        >
+          VERIFY
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 bottom-6 select-none font-display text-[19vw] uppercase leading-[0.8] text-[#142DFF]/[0.08]"
+        >
+          TRUTH
+        </div>
+
+        {/* Vertical underground magazine margin strip */}
+        <div
+          aria-hidden="true"
+          className="vertical-zine pointer-events-none absolute left-2 top-24 hidden select-none font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-[#A8A5A2]/50 xl:block"
+        >
+          PROOFAI // ISSUE NO.01 // FORENSIC ARCHIVE // 2001—2026
+        </div>
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-8">
+            {/* LEFT: Experimental Stacked Punk-Editorial Typography */}
+            <div className="relative z-10 lg:col-span-7">
+              {/* Festival Sticker Kicker */}
+              <motion.div
+                initial={{ opacity: 0, rotate: -4, y: -12 }}
+                animate={{ opacity: 1, rotate: -2, y: 0 }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                className="inline-flex flex-wrap items-center gap-2 border-2 border-[#080808] bg-[#FFE600] px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#080808] shadow-[5px_5px_0px_#FF168C]"
+              >
+                <span className="h-2 w-2 bg-[#080808]" />
+                DIGITAL TRUST &middot; AUTHENTICITY &middot; INTELLIGENCE
+              </motion.div>
+
+              {/* Oversized Asymmetric Stacked Display Headline */}
+              <div className="relative mt-7">
+                <motion.h1
+                  initial={{ opacity: 0, x: -24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-display uppercase leading-[0.88] tracking-[-0.01em]"
+                >
+                  <span className="block text-[56px] text-[#F1EEE8] text-misregister sm:text-[78px] xl:text-[94px]">
+                    TRUTH
+                  </span>
+                  <span className="relative -mt-1 inline-block -rotate-1 bg-[#FF168C] px-3 py-0.5 text-[52px] text-[#080808] shadow-[7px_7px_0px_#142DFF] sm:text-[72px] xl:text-[86px]">
+                    DESERVES
+                  </span>
+                  <span className="mt-1 block text-[54px] text-[#B5FF00] sm:pl-6 sm:text-[76px] xl:text-[92px]">
+                    BETTER
+                  </span>
+                  <span className="relative -mt-1 block text-[52px] text-[#F1EEE8] text-misregister sm:text-[74px] xl:text-[88px]">
+                    TECHNOLOGY.
+                  </span>
+                </motion.h1>
+
+                <MarkerScribble className="mt-2 h-5 w-60 sm:w-80" stroke="#FF168C" />
+
+                {/* Floating comic burst annotation */}
+                <motion.div
+                  initial={{ scale: 0, rotate: -18 }}
+                  animate={{ scale: 1, rotate: 10 }}
+                  transition={{ delay: 0.25, type: "spring", stiffness: 260, damping: 16 }}
+                  className="pointer-events-none absolute -right-2 top-0 hidden sm:block"
+                >
+                  <ComicBurst
+                    className="h-24 w-24"
+                    fill="#142DFF"
+                    label="ZERO FAKE SCORES!"
+                    textColor="#FFE600"
+                  />
+                </motion.div>
               </div>
 
-              <h1 className="mt-6 text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-                Truth deserves better technology.
-              </h1>
-
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#98A2B3] sm:text-lg">
+              <p className="mt-6 max-w-xl border-l-4 border-[#B5FF00] pl-4 text-base font-medium leading-relaxed text-[#F1EEE8]/90 sm:text-lg">
                 Investigate digital content. Detect potential manipulation. Verify provenance.
                 Understand the evidence.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              {/* Preserved Original CTAs with Tactile Hard-Shadow Physicality */}
+              <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   href="/auth/register"
-                  className="inline-flex items-center gap-2 rounded-md bg-[#7C6BFF] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#6B58F5]"
+                  className="punk-shadow-pink inline-flex items-center gap-2.5 border-2 border-[#080808] bg-[#B5FF00] px-6 py-3.5 font-display text-lg uppercase tracking-[0.06em] text-[#080808]"
                 >
                   Start an Investigation
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-5 w-5" />
                 </Link>
                 <Link
                   href="/product"
-                  className="inline-flex items-center gap-2 rounded-md border border-white/12 bg-[#0D1017] px-5 py-3 text-sm font-medium text-[#EEF1F7] transition-colors hover:border-white/25 hover:bg-[#131824]"
+                  className="punk-shadow-yellow inline-flex items-center gap-2 border-2 border-[#F1EEE8] bg-[#080808] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#F1EEE8] hover:bg-[#142DFF]"
                 >
                   Explore the Platform
                 </Link>
               </div>
 
-              <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/[0.07] pt-6">
-                <div>
-                  <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#667085]">
-                    Modalities
+              {/* Raw Technical Spec Tape Bar */}
+              <div className="mt-10 grid grid-cols-1 gap-3 border-t-2 border-white/15 pt-6 sm:grid-cols-3">
+                <div className="border border-white/15 bg-[#101014] p-3">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF168C]">
+                    01 // MODALITIES
                   </div>
-                  <div className="mt-1 text-sm font-medium text-[#EEF1F7]">
-                    Image, Video, Audio, PDF, Text
-                  </div>
-                </div>
-                <div>
-                  <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#667085]">
-                    Provenance
-                  </div>
-                  <div className="mt-1 text-sm font-medium text-[#EEF1F7]">
-                    C2PA &amp; XMP Inspection
+                  <div className="mt-1 font-mono text-xs font-bold text-[#F1EEE8]">
+                    IMAGE / VIDEO / AUDIO / PDF / TXT
                   </div>
                 </div>
-                <div>
-                  <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#667085]">
-                    Reporting
+                <div className="border border-white/15 bg-[#101014] p-3">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#B5FF00]">
+                    02 // PROVENANCE
                   </div>
-                  <div className="mt-1 text-sm font-medium text-[#EEF1F7]">
-                    Hashed PDF &amp; JSON
+                  <div className="mt-1 font-mono text-xs font-bold text-[#F1EEE8]">
+                    C2PA &amp; XMP CREDENTIALS
+                  </div>
+                </div>
+                <div className="border border-white/15 bg-[#101014] p-3">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFE600]">
+                    03 // REPORTING
+                  </div>
+                  <div className="mt-1 font-mono text-xs font-bold text-[#F1EEE8]">
+                    HASHED PDF &amp; JSON
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <HeroForensicVisual />
+            {/* RIGHT: Interactive 3D Multi-Plane Extruded Collage Centerpiece */}
+            <div className="relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
+              <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#A8A5A2]">
+                <span className="text-[#FF168C]">INTERACTIVE 3D COLLAGE // MOVE CURSOR</span>
+                <span className="text-[#B5FF00]">ELA + FFT + C2PA</span>
+              </div>
+
+              <Stage3DCard
+                imageSrc="/art/hero-collage.jpg"
+                imageAlt="PROOFAI Y2K punk editorial monochrome concert photography inside extruded hot-pink cutout"
+                accentBack="#FF168C"
+                accentOffset="#142DFF"
+                stickerTop="EVIDENCE #001 // SHA-256 VERIFIED"
+                stickerBottom="SIGNAL LAYER: ACTIVE"
+                aspectClass="aspect-[3/4]"
+                cutoutMode="hero"
+              >
+                {/* Floating handwritten forensic annotation in Z-space */}
+                <div className="absolute left-3 bottom-12 -rotate-3 border-2 border-[#080808] bg-[#142DFF] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#F1EEE8] shadow-[3px_3px_0px_#080808]">
+                  ELA Q=90 // 2D-FFT
+                </div>
+                <HandStarOutline
+                  className="absolute right-4 bottom-20 h-10 w-10 -rotate-12"
+                  stroke="#F1EEE8"
+                />
+              </Stage3DCard>
             </div>
           </div>
         </div>
       </section>
 
-      {/* PROBLEM STATEMENT */}
-      <section className="border-b border-white/[0.06] py-20">
+      {/* RUNNING PUNK MARQUEE */}
+      <ZineMarquee
+        items={[
+          "TRUTH DESERVES BETTER TECHNOLOGY",
+          "IMAGE ELA + 2D-FFT",
+          "VIDEO TEMPORAL AUDIT",
+          "STFT AUDIO SPECTROGRAM",
+          "C2PA CONTENT CREDENTIALS",
+          "ZERO FABRICATED AI SCORES",
+          "HASHED PDF DOSSIERS",
+        ]}
+        bgClass="bg-[#B5FF00] text-[#080808]"
+      />
+
+      {/* ========================================================
+          02. Y2K SYNTHESIZER × FORENSIC INSPECTOR WORKSTATION
+          ======================================================== */}
+      <section className="forensic-grid-bg relative border-b-2 border-[#B5FF00] bg-[#080808] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="mb-10 grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 border-2 border-[#B5FF00] bg-[#080808] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#B5FF00]">
+                LIVE FORENSIC PATCHBAY // INTERACTIVE WORKSTATION
+              </div>
+              <h2 className="mt-4 font-display text-4xl uppercase leading-[0.94] text-[#F1EEE8] sm:text-6xl">
+                INSPECT EVERY LAYER.{" "}
+                <span className="bg-[#142DFF] px-2 text-[#FFE600]">TRUST NOTHING BLINDLY.</span>
+              </h2>
+            </div>
             <div className="lg:col-span-5">
-              <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7C6BFF]">
-                The Authenticity Deficit
-              </div>
-              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                Single-number &ldquo;AI detectors&rdquo; fail serious investigations.
-              </h2>
-            </div>
-            <div className="space-y-4 text-sm leading-relaxed text-[#98A2B3] lg:col-span-7 sm:text-base">
-              <p>
-                Modern generative models, deepfake video pipelines, voice cloning, and selective
-                re-contextualization have eroded baseline trust in digital media. Yet black-box
-                tools that output an unexplained &ldquo;87% Fake&rdquo; badge are scientifically
-                indefensible in newsrooms, security operations, and legal reviews.
-              </p>
-              <p>
-                PROOFAI is engineered as a forensic intelligence workbench. It separates{" "}
-                <span className="text-white">signal detection</span>,{" "}
-                <span className="text-white">container metadata</span>,{" "}
-                <span className="text-white">cryptographic provenance</span>, and{" "}
-                <span className="text-white">contextual source verification</span>—preserving every
-                supporting observation, model version, and methodological limitation.
+              <p className="text-sm leading-relaxed text-[#A8A5A2]">
+                Single-number &ldquo;87% Fake&rdquo; AI badges collapse under scrutiny. Switch
+                between live PROOFAI pipelines below to inspect how deterministic signal forensics,
+                provenance credentials, and contextual claims operate independently.
               </p>
             </div>
           </div>
 
-          <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-            {[
-              "Provenance Verified",
-              "AI-Generated",
-              "Potentially Manipulated",
-              "Authenticity Unverified",
-              "Insufficient Evidence",
-              "Contextually Disputed",
-              "Potentially Misleading",
-            ].map((state) => (
-              <div
-                key={state}
-                className="rounded-lg border border-white/[0.07] bg-[#0C0F16] px-3 py-2.5 text-center font-mono text-[11px] text-[#CBD5E1]"
-              >
-                {state}
-              </div>
-            ))}
+          <HeroForensicVisual />
+
+          {/* 7 Honest Epistemic Assessment States Strip */}
+          <div className="mt-10">
+            <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#A8A5A2]">
+              SEVEN HONEST EPISTEMIC ASSESSMENT STATES (NEVER REDUCED TO FAKE / REAL):
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {EPISTEMIC_STATES.map((st, idx) => (
+                <span
+                  key={st.label}
+                  className={`border-2 border-[#080808] px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] ${st.bg} ${
+                    idx % 2 === 0 ? "-rotate-1" : "rotate-1"
+                  }`}
+                >
+                  {st.label}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* PLATFORM CAPABILITIES */}
-      <section className="border-b border-white/[0.06] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7C6BFF]">
-              Platform Capabilities
-            </div>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Multi-modal forensic pipelines under one evidence model.
-            </h2>
-          </div>
+      {/* ========================================================
+          03. THREE EXPERIMENTAL POSTER CAPABILITY SECTIONS
+              (Section 07: MODALITIES / PROVENANCE / REPORTING)
+          ======================================================== */}
 
-          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {CAPABILITIES.map((cap) => {
-              const Icon = cap.icon;
-              return (
-                <div key={cap.title} className="surface-card rounded-xl p-6">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#121722] text-[#7C6BFF]">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-white">{cap.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#98A2B3]">{cap.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* POSTER 01: MODALITIES — VINTAGE PAPER + CRIMSON + SIGNAL YELLOW */}
+      <section className="paper-grain relative overflow-hidden text-[#080808]">
+        <TornPaperEdge fill="#080808" flip className="h-7 w-full" />
 
-      {/* HOW IT WORKS & SUPPORTED MEDIA */}
-      <section className="border-b border-white/[0.06] bg-[#090C12] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#3B82F6]">
-                Investigation Workflow
-              </div>
-              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                From raw artifact to auditable forensic dossier.
-              </h2>
-            </div>
-            <Link
-              href="/how-it-works"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#7C6BFF] hover:text-[#9D8FFF]"
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5 }}
+              className="lg:col-span-6"
             >
-              Inspect Technical Architecture <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+              <Stage3DCard
+                imageSrc="/art/modalities-risograph.jpg"
+                imageAlt="Y2K signal yellow and crimson duotone risograph film strip and cassette audio collage"
+                accentBack="#E51B32"
+                accentOffset="#080808"
+                stickerTop="POSTER 01 // MULTIMODAL"
+                stickerBottom="10 BINARY FORMATS"
+                aspectClass="aspect-[4/3]"
+                cutoutMode="jagged"
+              />
+            </motion.div>
 
-          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {WORKFLOW_STEPS.map((w) => (
-              <div
-                key={w.step}
-                className="rounded-xl border border-white/[0.07] bg-[#0D1017] p-6"
-              >
-                <div className="font-mono text-xs font-semibold text-[#7C6BFF]">STAGE {w.step}</div>
-                <h3 className="mt-3 text-base font-semibold text-white">{w.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#98A2B3]">{w.desc}</p>
+            <motion.div
+              initial={{ opacity: 0, x: 24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5 }}
+              className="lg:col-span-6"
+            >
+              <div className="inline-flex items-center gap-2 border-2 border-[#080808] bg-[#E51B32] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#F1EEE8] shadow-[4px_4px_0px_#080808]">
+                CAPABILITY POSTER // 01
               </div>
-            ))}
-          </div>
 
-          <div className="mt-10 rounded-xl border border-white/[0.07] bg-[#0C0F16] p-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h3 className="text-sm font-semibold text-white">Supported Forensic Formats</h3>
-                <p className="mt-1 text-xs text-[#98A2B3]">
-                  Validated server-side by binary magic headers and strict MIME enforcement.
+              <h2 className="mt-4 font-display text-5xl uppercase leading-[0.88] text-[#080808] sm:text-7xl">
+                MODALITIES
+              </h2>
+              <div className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#E51B32]">
+                IMAGE / VIDEO / AUDIO / PDF / TEXT
+              </div>
+
+              <p className="mt-5 text-base font-medium leading-relaxed text-[#080808]/85">
+                Every file uploaded is inspected by binary magic bytes—never trusting file
+                extensions—then routed to a dedicated signal pipeline: JPEG Q=90 ELA heatmaps and
+                2D-FFT spectra for images, OpenCV keyframe temporal deltas for video, STFT
+                spectrograms for audio, and PDF revision + stylometric claim extraction for
+                documents.
+              </p>
+
+              {/* Cutout Format Stickers */}
+              <div className="mt-6 flex flex-wrap gap-2">
+                {SUPPORTED_FORMATS.map((ext, idx) => (
+                  <span
+                    key={ext}
+                    className={`border-2 border-[#080808] px-3 py-1 font-mono text-xs font-bold uppercase ${
+                      idx % 3 === 0
+                        ? "bg-[#FFE600] text-[#080808]"
+                        : idx % 3 === 1
+                        ? "bg-[#080808] text-[#F1EEE8]"
+                        : "bg-[#FF168C] text-[#080808]"
+                    }`}
+                  >
+                    .{ext.toLowerCase()}
+                  </span>
+                ))}
+              </div>
+
+              <div className="mt-7">
+                <Link
+                  href="/product"
+                  className="punk-shadow-black inline-flex items-center gap-2 border-2 border-[#080808] bg-[#FFE600] px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#080808]"
+                >
+                  Inspect All Forensic Pipelines <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+
+        <TornPaperEdge fill="#080808" className="h-7 w-full" />
+      </section>
+
+      {/* POSTER 02: PROVENANCE — BLACK + ELECTRIC BLUE + NEON LIME + HOT PINK */}
+      <section className="xerox-noise relative overflow-hidden border-b-2 border-[#142DFF] bg-[#080808] py-24 text-[#F1EEE8]">
+        {/* Large halftone electric blue accent block */}
+        <div
+          aria-hidden="true"
+          className="halftone-blue pointer-events-none absolute right-0 top-0 h-full w-1/3 opacity-35"
+        />
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5 }}
+              className="lg:col-span-6"
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="border-2 border-[#080808] bg-[#B5FF00] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#080808] shadow-[4px_4px_0px_#142DFF]">
+                  CAPABILITY POSTER // 02
+                </span>
+                <SparkStar className="h-7 w-7" fill="#FF168C" />
+              </div>
+
+              <h2 className="mt-4 font-display text-5xl uppercase leading-[0.88] text-[#F1EEE8] text-misregister sm:text-7xl">
+                PROVENANCE
+              </h2>
+              <div className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#B5FF00]">
+                C2PA &amp; XMP INSPECTION // CRYPTOGRAPHIC CREDENTIALS
+              </div>
+
+              <p className="mt-5 text-base leading-relaxed text-[#D2CEC8]">
+                Scans binary JUMBF/C2PA boxes, cryptographic signature manifests (via{" "}
+                <span className="font-mono text-[#B5FF00]">c2pa-python</span> where enabled),
+                IPTC <span className="font-mono text-[#FFE600]">DigitalSourceType</span>{" "}
+                assertions, and XMP <span className="font-mono text-[#FF168C]">CreatorTool</span>{" "}
+                editing histories.
+              </p>
+
+              <div className="mt-6 border-2 border-[#B5FF00] bg-[#0F120A] p-4">
+                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-[#B5FF00]">
+                  <Fingerprint className="h-4 w-4" />
+                  NON-PENALTY PROVENANCE PRINCIPLE
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#F1EEE8]/90">
+                  Absence of C2PA credentials NEVER implies content is fake or tampered. PROOFAI
+                  separates cryptographic origin verification from manipulation forensics.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {["JPG", "JPEG", "PNG", "WEBP", "MP4", "MOV", "MP3", "WAV", "PDF", "TXT"].map(
-                  (ext) => (
-                    <span
-                      key={ext}
-                      className="rounded border border-white/10 bg-[#121722] px-2.5 py-1 font-mono text-xs text-[#CBD5E1]"
-                    >
-                      .{ext.toLowerCase()}
-                    </span>
-                  )
-                )}
+
+              <div className="mt-7 flex flex-wrap items-center gap-5">
+                <Link
+                  href="/how-it-works"
+                  className="punk-shadow-pink inline-flex items-center gap-2 border-2 border-[#080808] bg-[#142DFF] px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#F1EEE8]"
+                >
+                  Explore 6-Stage Architecture <ArrowRight className="h-4 w-4" />
+                </Link>
+                <ForensicStamp
+                  topText="C2PA // JUMBF"
+                  bottomText="SIGNATURE AUDIT"
+                  color="#FF168C"
+                  className="h-20 w-20 rotate-6"
+                />
               </div>
-            </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5 }}
+              className="mx-auto w-full max-w-md lg:col-span-6"
+            >
+              <Stage3DCard
+                imageSrc="/art/provenance-halftone.jpg"
+                imageAlt="Coarse Ben-Day halftone risograph editorial portrait in neon yellow, hot pink, and electric blue"
+                accentBack="#B5FF00"
+                accentOffset="#FF168C"
+                stickerTop="C2PA MANIFEST SCANNER"
+                stickerBottom="XMP stEvt TIMELINE"
+                aspectClass="aspect-[3/4]"
+                cutoutMode="hero"
+              />
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* USE CASES */}
-      <section className="border-b border-white/[0.06] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7C6BFF]">
-                Operational Use Cases
+      {/* POSTER 03: REPORTING — SIGNAL YELLOW + BLACK + HOT PINK TECHNICAL ZINE */}
+      <section className="relative overflow-hidden bg-[#FFE600] text-[#080808]">
+        <div
+          aria-hidden="true"
+          className="halftone-black pointer-events-none absolute inset-0 opacity-25"
+        />
+
+        <div className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5 }}
+              className="lg:col-span-6"
+            >
+              <Stage3DCard
+                imageSrc="/art/reporting-zine.jpg"
+                imageAlt="Xerox punk zine collage showing forensic light-table analysis in hot pink and electric blue"
+                accentBack="#080808"
+                accentOffset="#FF168C"
+                stickerTop="DOSSIER // REPORTLAB PDF"
+                stickerBottom="SHA-256 + SHA-512 CUSTODY"
+                aspectClass="aspect-[4/3]"
+                cutoutMode="jagged"
+              />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5 }}
+              className="lg:col-span-6"
+            >
+              <div className="inline-flex items-center gap-2 border-2 border-[#080808] bg-[#080808] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#FFE600] shadow-[4px_4px_0px_#FF168C]">
+                CAPABILITY POSTER // 03
               </div>
-              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                Built for teams where accuracy is non-negotiable.
+
+              <h2 className="mt-4 font-display text-5xl uppercase leading-[0.88] text-[#080808] sm:text-7xl">
+                REPORTING
+              </h2>
+              <div className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#080808]">
+                HASHED PDF &amp; JSON // COURT-READY EVIDENCE DOSSIERS
+              </div>
+
+              <p className="mt-5 text-base font-medium leading-relaxed text-[#080808]/90">
+                Export versioned, cryptographically hashed PDF forensic reports and structured JSON
+                snapshots containing original file hashes, exact model versions, inference timings,
+                granular evidence items, linked primary sources, and explicit methodological
+                limitations.
+              </p>
+
+              {/* Printed Manual Spec Specimen */}
+              <div className="mt-6 border-2 border-[#080808] bg-[#F1EEE8] p-4 font-mono text-xs text-[#080808] shadow-[6px_6px_0px_#080808]">
+                <div className="flex items-center justify-between border-b border-[#080808]/25 pb-2 font-bold">
+                  <span className="inline-flex items-center gap-1.5">
+                    <FileCheck2 className="h-4 w-4 text-[#E51B32]" />
+                    PROOFAI-PRF-2026-DOSSIER.PDF
+                  </span>
+                  <span className="bg-[#080808] px-1.5 py-0.5 text-[10px] text-[#B5FF00]">
+                    VERIFIED EXPORT
+                  </span>
+                </div>
+                <div className="mt-2.5 grid grid-cols-2 gap-2 text-[11px]">
+                  <div>DIGEST: SHA-256 + SHA-512</div>
+                  <div>PILLARS: 4 SEPARATED</div>
+                  <div>MODELS: VERSION-PINNED</div>
+                  <div>STORAGE: PRIVATE TENANT</div>
+                </div>
+              </div>
+
+              <div className="mt-7">
+                <Link
+                  href="/auth/register"
+                  className="punk-shadow-pink inline-flex items-center gap-2 border-2 border-[#080808] bg-[#080808] px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#FFE600]"
+                >
+                  Generate Your First Report <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+
+        <TornPaperEdge fill="#080808" className="h-7 w-full" />
+      </section>
+
+      {/* ========================================================
+          04. SECTOR USE CASES — UNDERGROUND FLYER GRID
+          ======================================================== */}
+      <section className="xerox-noise border-b-2 border-[#FF168C] bg-[#080808] py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#FF168C]">
+                OPERATIONAL SECTORS // WHO RUNS THE LAB
+              </span>
+              <h2 className="mt-2 font-display text-4xl uppercase leading-[0.94] text-[#F1EEE8] sm:text-6xl">
+                BUILT FOR HIGH-STAKES VERIFICATION.
               </h2>
             </div>
             <Link
               href="/use-cases"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#7C6BFF] hover:text-[#9D8FFF]"
+              className="border-2 border-[#B5FF00] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#B5FF00] hover:bg-[#B5FF00] hover:text-[#080808]"
             >
-              Explore All Sectors <ArrowRight className="h-4 w-4" />
+              All 6 Sectors &rarr;
             </Link>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {USE_CASES.map((u) => {
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {USE_CASES.map((u, idx) => {
               const Icon = u.icon;
               return (
-                <div key={u.title} className="surface-card rounded-xl p-6">
-                  <Icon className="h-5 w-5 text-[#3B82F6]" />
-                  <h3 className="mt-4 text-base font-semibold text-white">{u.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#98A2B3]">{u.desc}</p>
+                <div
+                  key={u.title}
+                  className={`group relative border-2 border-[#F1EEE8]/25 bg-[#0F0F12] p-6 transition-all duration-150 hover:-translate-y-1 hover:border-[#F1EEE8] ${
+                    idx % 2 === 0 ? "hover:shadow-[7px_7px_0px_#FF168C]" : "hover:shadow-[7px_7px_0px_#B5FF00]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="inline-flex h-10 w-10 items-center justify-center border-2 border-[#080808] text-[#080808]"
+                      style={{ backgroundColor: u.accent }}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="font-display text-3xl text-white/15 group-hover:text-[#FFE600]">
+                      {u.code}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 font-display text-2xl uppercase tracking-wide text-[#F1EEE8]">
+                    {u.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#A8A5A2]">{u.desc}</p>
                 </div>
               );
             })}
           </div>
-        </div>
-      </section>
 
-      {/* SECURITY & PRIVACY PREVIEW */}
-      <section className="border-b border-white/[0.06] bg-[#090C12] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <div className="font-mono text-xs uppercase tracking-[0.16em] text-emerald-400">
-                Security &amp; Evidence Custody
+          {/* Security & Custody Strip */}
+          <div className="mt-14 grid grid-cols-1 items-center gap-6 border-2 border-[#B5FF00] bg-[#0D1009] p-6 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#B5FF00]">
+                <Lock className="h-4 w-4" /> ZERO-EXECUTION EVIDENCE CUSTODY
               </div>
-              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                Sensitive evidence stays isolated, hashed, and under your control.
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#98A2B3] sm:text-base">
-                Every file uploaded to PROOFAI is inspected strictly as inert data—never executed—stored
-                in tenant-scoped private storage with optional ClamAV malware scanning hooks, Argon2id
-                authentication, RBAC, and complete organization audit trails.
+              <p className="mt-2 text-sm leading-relaxed text-[#F1EEE8]/90">
+                Uploaded media is validated by magic headers, never executed, isolated per
+                organization, hashed with SHA-256 &amp; SHA-512, protected with Argon2id + rotating
+                refresh tokens, and permanently purgeable on demand.
               </p>
-              <div className="mt-6">
-                <Link
-                  href="/security"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-white hover:text-[#7C6BFF]"
-                >
-                  Read Security &amp; Privacy Architecture <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
             </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
-              {[
-                { icon: Lock, title: "Non-Execution Guarantee", desc: "Binary magic-byte validation blocks executables; uploaded payloads are never executed." },
-                { icon: Shield, title: "Tenant Isolation & RBAC", desc: "Every file, report, and forensic artifact is scoped and verified against organization ownership." },
-                { icon: FileSearch, title: "Cryptographic Integrity", desc: "SHA-256 and SHA-512 digests are computed on upload and embedded in exported PDF reports." },
-                { icon: CheckCircle2, title: "Retention & Deletion", desc: "Configurable organization retention periods and immediate hard-deletion of stored objects." },
-              ].map((s) => {
-                const Icon = s.icon;
-                return (
-                  <div key={s.title} className="rounded-xl border border-white/[0.07] bg-[#0D1017] p-5">
-                    <Icon className="h-4 w-4 text-emerald-400" />
-                    <h3 className="mt-3 text-sm font-semibold text-white">{s.title}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#98A2B3]">{s.desc}</p>
-                  </div>
-                );
-              })}
+            <div className="flex lg:col-span-4 lg:justify-end">
+              <Link
+                href="/security"
+                className="punk-shadow-pink inline-flex items-center gap-2 border-2 border-[#080808] bg-[#F1EEE8] px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#080808]"
+              >
+                Security Dossier <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* PRICING PREVIEW */}
-      <section className="border-b border-white/[0.06] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      {/* ========================================================
+          05. LIVE API-DRIVEN PRICING PREVIEW (CONCERT TICKET TIERS)
+          ======================================================== */}
+      <section className="relative border-b-2 border-[#080808] bg-[#142DFF] py-20 text-[#F1EEE8]">
+        <div
+          aria-hidden="true"
+          className="halftone-black pointer-events-none absolute inset-0 opacity-20"
+        />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7C6BFF]">
-                Commercial Plans
-              </div>
-              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                Transparent capacity from solo triage to enterprise deployment.
+              <TapeStrip label="CONFIGURABLE SAAS TIERS // LIVE API" className="-rotate-1" />
+              <h2 className="mt-4 font-display text-4xl uppercase leading-[0.92] text-[#FFE600] sm:text-6xl">
+                CHOOSE YOUR LAB CAPACITY.
               </h2>
             </div>
             <Link
               href="/pricing"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#7C6BFF] hover:text-[#9D8FFF]"
+              className="border-2 border-[#FFE600] bg-[#080808] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080808]"
             >
-              Compare Full Pricing <ArrowRight className="h-4 w-4" />
+              Full Pricing Matrix &rarr;
             </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {(plans.length > 0
               ? plans
               : [
@@ -447,36 +734,40 @@ export default function HomePage() {
             ).map((plan) => (
               <div
                 key={plan.id}
-                className={`flex flex-col justify-between rounded-xl border p-6 ${
+                className={`flex flex-col justify-between border-2 border-[#080808] p-6 ${
                   plan.highlighted
-                    ? "border-[#7C6BFF]/50 bg-[#101422]"
-                    : "border-white/[0.08] bg-[#0D1017]"
+                    ? "bg-[#FFE600] text-[#080808] shadow-[8px_8px_0px_#FF168C]"
+                    : "bg-[#080808] text-[#F1EEE8] shadow-[8px_8px_0px_#080808]"
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-base font-semibold text-white">{plan.name}</h3>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-display text-2xl uppercase tracking-wide">{plan.name}</h3>
                     {plan.highlighted && (
-                      <span className="rounded bg-[#7C6BFF]/20 px-2 py-0.5 font-mono text-[10px] uppercase text-[#B7ACFF]">
-                        Recommended
+                      <span className="border border-[#080808] bg-[#FF168C] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#080808]">
+                        POPULAR
                       </span>
                     )}
                   </div>
-                  <p className="mt-1.5 text-xs text-[#98A2B3]">{plan.tagline}</p>
+                  <p className={`mt-1 text-xs ${plan.highlighted ? "text-[#080808]/80" : "text-[#A8A5A2]"}`}>
+                    {plan.tagline}
+                  </p>
                   <div className="mt-5 flex items-baseline gap-1">
-                    <span className="text-3xl font-semibold text-white">
-                      {plan.monthly_price_usd === null
-                        ? "Custom"
-                        : `$${plan.monthly_price_usd}`}
+                    <span className="font-display text-5xl">
+                      {plan.monthly_price_usd === null ? "CUSTOM" : `$${plan.monthly_price_usd}`}
                     </span>
                     {plan.monthly_price_usd !== null && (
-                      <span className="text-xs text-[#667085]">/month</span>
+                      <span className="font-mono text-xs uppercase opacity-70">/MO</span>
                     )}
                   </div>
-                  <ul className="mt-5 space-y-2 text-xs text-[#CBD5E1]">
+                  <ul className="mt-5 space-y-2 text-xs">
                     {plan.features.slice(0, 4).map((feat) => (
                       <li key={feat} className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C6BFF]" />
+                        <CheckCircle2
+                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                            plan.highlighted ? "text-[#080808]" : "text-[#B5FF00]"
+                          }`}
+                        />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -485,13 +776,13 @@ export default function HomePage() {
 
                 <Link
                   href={plan.id === "ENTERPRISE" ? "/pricing" : "/auth/register"}
-                  className={`mt-6 block rounded-md px-4 py-2 text-center text-xs font-medium transition-colors ${
+                  className={`mt-6 block border-2 border-[#080808] px-4 py-2.5 text-center font-mono text-xs font-bold uppercase tracking-[0.12em] transition-colors ${
                     plan.highlighted
-                      ? "bg-[#7C6BFF] text-white hover:bg-[#6B58F5]"
-                      : "border border-white/12 bg-white/[0.03] text-white hover:bg-white/[0.07]"
+                      ? "bg-[#080808] text-[#FFE600] hover:bg-[#FF168C] hover:text-[#080808]"
+                      : "bg-[#B5FF00] text-[#080808] hover:bg-[#FF168C]"
                   }`}
                 >
-                  {plan.id === "ENTERPRISE" ? "View Enterprise Options" : "Get Started"}
+                  {plan.id === "ENTERPRISE" ? "Enterprise Specs" : "Get Started →"}
                 </Link>
               </div>
             ))}
@@ -499,37 +790,53 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="py-20">
+      {/* ========================================================
+          06. PUNK ZINE FAQ ACCORDION (VINTAGE PAPER)
+          ======================================================== */}
+      <section className="paper-grain py-20 text-[#080808]">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7C6BFF]">
-              Methodology FAQ
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#E51B32]">
+                METHODOLOGY FAQ // READ BEFORE PUBLISHING
+              </div>
+              <h2 className="mt-2 font-display text-4xl uppercase leading-[0.95] text-[#080808] sm:text-5xl">
+                QUESTIONS INVESTIGATORS ASK FIRST.
+              </h2>
             </div>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Questions investigators ask first.
-            </h2>
+            <SparkStar className="h-10 w-10" fill="#FF168C" />
           </div>
 
-          <div className="mt-10 divide-y divide-white/[0.07] rounded-xl border border-white/[0.08] bg-[#0D1017]">
+          <div className="mt-8 space-y-3">
             {FAQS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div key={item.q} className="p-5">
+                <div
+                  key={item.q}
+                  className={`border-2 border-[#080808] transition-all ${
+                    isOpen
+                      ? "bg-[#080808] text-[#F1EEE8] shadow-[6px_6px_0px_#FF168C]"
+                      : "bg-[#F1EEE8] text-[#080808] hover:shadow-[4px_4px_0px_#080808]"
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 text-left"
+                    className="flex w-full items-center justify-between gap-4 p-5 text-left"
                   >
-                    <span className="text-sm font-medium text-white">{item.q}</span>
+                    <span className="font-mono text-xs font-bold uppercase tracking-[0.06em] sm:text-sm">
+                      0{idx + 1} {"//"} {item.q}
+                    </span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#98A2B3] transition-transform ${
-                        isOpen ? "rotate-180" : ""
+                      className={`h-4 w-4 shrink-0 transition-transform ${
+                        isOpen ? "rotate-180 text-[#B5FF00]" : "text-[#080808]"
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <p className="mt-3 text-sm leading-relaxed text-[#98A2B3]">{item.a}</p>
+                    <div className="border-t border-white/15 px-5 pb-5 pt-3 text-sm leading-relaxed text-[#D2CEC8]">
+                      {item.a}
+                    </div>
                   )}
                 </div>
               );

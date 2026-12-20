@@ -25,7 +25,7 @@ import { useAuth } from "@/lib/auth-context";
 
 const SIDEBAR_GROUPS = [
   {
-    label: "Workspace",
+    label: "01 // WORKSPACE",
     items: [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
       { href: "/dashboard/new", label: "New Investigation", icon: PlusCircle },
@@ -33,7 +33,7 @@ const SIDEBAR_GROUPS = [
     ],
   },
   {
-    label: "Forensic Intelligence",
+    label: "02 // FORENSIC LAB",
     items: [
       { href: "/dashboard/image", label: "Image Intelligence", icon: ImageIcon },
       { href: "/dashboard/video", label: "Video Intelligence", icon: Film },
@@ -43,7 +43,7 @@ const SIDEBAR_GROUPS = [
     ],
   },
   {
-    label: "Operations",
+    label: "03 // OPERATIONS",
     items: [
       { href: "/dashboard/reports", label: "Reports", icon: FileBarChart2 },
       { href: "/dashboard/billing", label: "Usage & Billing", icon: CreditCard },
@@ -66,10 +66,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   if (loading || !session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#07090D]">
-        <div className="flex items-center gap-3 text-xs font-mono text-[#98A2B3]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C6BFF]" />
-          <span>AUTHENTICATING WORKSPACE SESSION...</span>
+      <div className="flex min-h-screen items-center justify-center bg-[#080808]">
+        <div className="flex items-center gap-3 border-2 border-[#B5FF00] bg-[#0D0D10] px-5 py-3 font-mono text-xs font-bold uppercase text-[#B5FF00] shadow-[5px_5px_0px_#FF168C]">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          <span>AUTHENTICATING FORENSIC LAB SESSION...</span>
         </div>
       </div>
     );
@@ -81,39 +81,41 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#090C12] border-r border-white/[0.07]">
+    <div className="flex h-full flex-col justify-between border-r-2 border-[#FF168C] bg-[#080808]">
       <div>
-        <div className="flex h-16 items-center justify-between border-b border-white/[0.07] px-5">
+        <div className="flex h-16 items-center justify-between border-b-2 border-white/15 px-4">
           <Link href="/dashboard">
             <ProofLogo size="sm" />
           </Link>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="text-[#98A2B3] hover:text-white lg:hidden"
+            className="border border-white/20 p-1 text-[#FFE600] hover:bg-[#FF168C] hover:text-[#080808] lg:hidden"
             aria-label="Close sidebar"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="px-4 py-3 border-b border-white/[0.06]">
-          <div className="truncate text-xs font-semibold text-white">
+        <div className="border-b-2 border-white/15 bg-[#101014] px-4 py-3">
+          <div className="truncate font-mono text-xs font-bold uppercase text-[#F1EEE8]">
             {session.organization.name}
           </div>
-          <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[#667085]">
-            <span>{session.organization.plan_tier} TIER</span>
-            <span className="text-[#7C6BFF]">{session.organization.role}</span>
+          <div className="mt-1 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
+            <span className="bg-[#FFE600] px-1.5 py-0.5 text-[#080808]">
+              {session.organization.plan_tier}
+            </span>
+            <span className="text-[#B5FF00]">{session.organization.role}</span>
           </div>
         </div>
 
         <nav className="space-y-5 px-3 py-4" aria-label="Dashboard navigation">
           {SIDEBAR_GROUPS.map((group) => (
             <div key={group.label}>
-              <div className="px-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#667085]">
+              <div className="px-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF168C]">
                 {group.label}
               </div>
-              <div className="mt-1.5 space-y-0.5">
+              <div className="mt-1.5 space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const isActive =
@@ -125,15 +127,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                      className={`flex items-center gap-2.5 border-2 px-2.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-all ${
                         isActive
-                          ? "bg-[#7C6BFF]/16 text-white border border-[#7C6BFF]/30"
-                          : "border border-transparent text-[#98A2B3] hover:bg-white/[0.04] hover:text-white"
+                          ? "border-[#080808] bg-[#B5FF00] text-[#080808] shadow-[4px_4px_0px_#FF168C]"
+                          : "border-transparent text-[#D2CEC8] hover:border-[#FF168C] hover:bg-[#131318] hover:text-[#F1EEE8]"
                       }`}
                     >
                       <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isActive ? "text-[#7C6BFF]" : "text-[#667085]"
+                        className={`h-3.5 w-3.5 shrink-0 ${
+                          isActive ? "text-[#080808]" : "text-[#A8A5A2]"
                         }`}
                       />
                       <span className="truncate">{item.label}</span>
@@ -146,16 +148,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </nav>
       </div>
 
-      <div className="border-t border-white/[0.07] p-3">
-        <div className="rounded-lg border border-white/[0.06] bg-[#0D1017] p-3">
-          <div className="truncate text-xs font-medium text-white">
+      <div className="border-t-2 border-white/15 p-3">
+        <div className="border-2 border-white/15 bg-[#0F0F13] p-3">
+          <div className="truncate font-mono text-xs font-bold text-[#F1EEE8]">
             {session.user.full_name}
           </div>
-          <div className="truncate text-[11px] text-[#667085]">{session.user.email}</div>
+          <div className="truncate font-mono text-[10px] text-[#A8A5A2]">{session.user.email}</div>
           <button
             type="button"
             onClick={handleLogout}
-            className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded border border-white/10 bg-white/[0.02] px-2.5 py-1.5 text-[11px] font-medium text-[#CBD5E1] transition-colors hover:border-red-500/35 hover:bg-red-500/10 hover:text-red-200"
+            className="mt-2.5 flex w-full items-center justify-center gap-1.5 border-2 border-white/20 bg-[#080808] px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#F1EEE8] transition-colors hover:border-[#E51B32] hover:bg-[#E51B32] hover:text-[#F1EEE8]"
           >
             <LogOut className="h-3.5 w-3.5" /> Sign Out
           </button>
@@ -165,9 +167,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#07090D] text-[#EEF1F7]">
+    <div className="flex min-h-screen bg-[#080808] text-[#F1EEE8]">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:block lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+      <aside className="hidden w-64 shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto">
         {sidebarContent}
       </aside>
 
@@ -178,7 +180,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             aria-label="Close overlay"
-            className="flex-1 bg-black/70"
+            className="flex-1 bg-black/80"
             onClick={() => setMobileOpen(false)}
           />
         </div>
@@ -186,18 +188,19 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/[0.07] bg-[#07090D]/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b-2 border-[#B5FF00] bg-[#080808]/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-md border border-white/10 p-1.5 text-[#98A2B3] hover:text-white lg:hidden"
+              className="border-2 border-[#FF168C] p-1.5 text-[#FFE600] hover:bg-[#FF168C] hover:text-[#080808] lg:hidden"
               aria-label="Open sidebar"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#667085]">
-              PROOFAI INTELLIGENCE CONSOLE
+            <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#B5FF00]">
+              <span className="inline-block h-2 w-2 bg-[#FF168C]" />
+              PROOFAI // FORENSIC WORKSTATION
             </div>
           </div>
 
@@ -205,14 +208,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             {!session.user.email_verified && (
               <Link
                 href="/dashboard/settings"
-                className="hidden rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[10px] uppercase text-amber-300 hover:bg-amber-500/20 sm:inline-flex"
+                className="hidden border-2 border-[#080808] bg-[#FFE600] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#080808] hover:bg-[#FF168C] sm:inline-flex"
               >
                 Verify Email
               </Link>
             )}
             <Link
               href="/dashboard/new"
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#7C6BFF] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#6B58F5]"
+              className="punk-shadow-pink inline-flex items-center gap-1.5 border-2 border-[#080808] bg-[#B5FF00] px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#080808]"
             >
               <PlusCircle className="h-3.5 w-3.5" />
               New Investigation
@@ -220,7 +223,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="xerox-noise flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

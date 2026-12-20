@@ -364,42 +364,42 @@ export function formatAssessmentMeta(assessment: string | null | undefined): {
     case "provenance_verified":
       return {
         label: "Provenance Verified",
-        className: "bg-emerald-500/12 text-emerald-300 border-emerald-500/30",
+        className: "bg-[#B5FF00] text-[#080808] border-[#080808] font-bold",
       };
     case "ai_generated_indicators":
       return {
         label: "AI-Generated Indicators",
-        className: "bg-amber-500/12 text-amber-300 border-amber-500/30",
+        className: "bg-[#FFE600] text-[#080808] border-[#080808] font-bold",
       };
     case "potentially_manipulated":
       return {
         label: "Potentially Manipulated",
-        className: "bg-red-500/12 text-red-300 border-red-500/30",
+        className: "bg-[#E51B32] text-[#F1EEE8] border-[#080808] font-bold",
       };
     case "potentially_misleading":
       return {
         label: "Potentially Misleading",
-        className: "bg-red-500/12 text-red-300 border-red-500/30",
+        className: "bg-[#E51B32] text-[#F1EEE8] border-[#080808] font-bold",
       };
     case "contextually_disputed":
       return {
         label: "Contextually Disputed",
-        className: "bg-amber-500/12 text-amber-300 border-amber-500/30",
+        className: "bg-[#FF168C] text-[#080808] border-[#080808] font-bold",
       };
     case "insufficient_evidence":
       return {
         label: "Insufficient Evidence",
-        className: "bg-slate-500/12 text-slate-300 border-slate-500/30",
+        className: "bg-[#F1EEE8] text-[#080808] border-[#080808] font-bold",
       };
     case "authenticity_unverified":
       return {
         label: "Authenticity Unverified",
-        className: "bg-blue-500/12 text-blue-300 border-blue-500/30",
+        className: "bg-[#142DFF] text-[#F1EEE8] border-[#080808] font-bold",
       };
     default:
       return {
         label: "Processing",
-        className: "bg-violet-500/12 text-violet-300 border-violet-500/30",
+        className: "bg-[#FF168C] text-[#080808] border-[#080808] font-bold",
       };
   }
 }

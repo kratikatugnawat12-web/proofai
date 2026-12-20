@@ -3,55 +3,65 @@ import React from "react";
 interface ProofLogoProps {
   size?: "sm" | "md" | "lg";
   showTagline?: boolean;
+  inverted?: boolean;
 }
 
-export function ProofLogo({ size = "md", showTagline = false }: ProofLogoProps) {
-  const iconDim = size === "sm" ? 24 : size === "lg" ? 36 : 28;
+export function ProofLogo({
+  size = "md",
+  showTagline = false,
+  inverted = false,
+}: ProofLogoProps) {
+  const iconDim = size === "sm" ? 26 : size === "lg" ? 40 : 32;
   const textClass =
     size === "sm"
-      ? "text-sm tracking-[0.2em]"
+      ? "text-lg"
       : size === "lg"
-      ? "text-xl tracking-[0.22em]"
-      : "text-[15px] tracking-[0.2em]";
+      ? "text-3xl"
+      : "text-2xl";
 
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
-      <svg
-        width={iconDim}
-        height={iconDim}
-        viewBox="0 0 64 64"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="shrink-0"
-      >
-        <path
-          d="M32 5L54 14.5V33C54 45.8 44.8 55.4 32 59C19.2 55.4 10 45.8 10 33V14.5L32 5Z"
-          fill="#0E121B"
-          stroke="#7C6BFF"
-          strokeWidth="2.4"
+    <div className="group inline-flex items-center gap-2.5 select-none">
+      <div className="relative shrink-0">
+        <span
+          className="absolute inset-0 translate-x-[3px] translate-y-[3px] bg-[#142DFF] transition-transform duration-150 group-hover:translate-x-[4px] group-hover:translate-y-[4px]"
+          aria-hidden="true"
         />
-        <path
-          d="M32 14L46 20V32.5C46 41 40.1 47.6 32 50.5C23.9 47.6 18 41 18 32.5V20L32 14Z"
-          stroke="#3B82F6"
-          strokeWidth="1.4"
-          strokeOpacity="0.8"
-        />
-        <circle cx="32" cy="31" r="6" stroke="#EEF1F7" strokeWidth="2" />
-        <path
-          d="M32 20V24.5M32 37.5V42M21 31H25.5M38.5 31H43"
-          stroke="#7C6BFF"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-      </svg>
+        <svg
+          width={iconDim}
+          height={iconDim}
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          className="relative border-2 border-[#080808] bg-[#FF168C]"
+        >
+          <path
+            d="M32 7C34.5 22 42 29.5 57 32C42 34.5 34.5 42 32 57C29.5 42 22 34.5 7 32C22 29.5 29.5 22 32 7Z"
+            fill="#080808"
+          />
+          <circle cx="32" cy="32" r="6" fill="#B5FF00" />
+          <path
+            d="M32 16V23M32 41V48M16 32H23M41 32H48"
+            stroke="#FFE600"
+            strokeWidth="2.5"
+          />
+        </svg>
+      </div>
       <div className="flex flex-col leading-none">
-        <span className={`font-semibold text-[#EEF1F7] ${textClass}`}>
-          PROOF<span className="text-[#7C6BFF]">AI</span>
+        <span
+          className={`font-display uppercase tracking-[0.06em] ${textClass} ${
+            inverted ? "text-[#080808]" : "text-[#F1EEE8]"
+          } text-misregister-sm`}
+        >
+          PROOF<span className="text-[#FF168C]">AI</span>
         </span>
         {showTagline && (
-          <span className="mt-1 text-[10px] tracking-[0.12em] uppercase text-[#667085]">
-            Digital Trust &amp; Forensics
+          <span
+            className={`mt-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] ${
+              inverted ? "text-[#080808]/75" : "text-[#B5FF00]"
+            }`}
+          >
+            FORENSIC LAB // ISSUE 01
           </span>
         )}
       </div>
