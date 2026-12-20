@@ -25,7 +25,7 @@ cryptography>=44.0.0
 boto3>=1.35.0
 httpx>=0.28.0
 
-# Forensics, Media & Reporting (deterministic + classical signal processing)
+# Forensics, Media & Reporting (deterministic + classical signal processing + C2PA SDK)
 Pillow>=11.0.0
 numpy>=2.0.0
 scipy>=1.14.0
@@ -33,6 +33,7 @@ opencv-python-headless>=4.10.0
 mutagen>=1.47.0
 pypdf>=5.1.0
 reportlab>=4.2.5
+c2pa-python>=0.6.0; python_version < "3.14"
 
 # Testing & Quality
 pytest>=8.3.0

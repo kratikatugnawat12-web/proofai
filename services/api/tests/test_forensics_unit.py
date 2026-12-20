@@ -30,7 +30,10 @@ def test_video_pipeline_real_mp4_decoding():
 
         results = run_video_forensics(video_bytes, "synthetic_clip.mp4")
         vid_mod = next(r for r in results if r.module_name == "video_forensics")
+        vid_ml = next(r for r in results if r.module_name == "video_neural_classifier")
         assert vid_mod.execution_status == "completed"
+        assert vid_ml.execution_status == "completed"
+        assert vid_ml.confidence_score is not None
         assert vid_mod.observations["video_metadata"]["width"] == 160
         assert len(vid_mod.observations["frame_timeline"]) >= 4
         assert len(vid_mod.generated_blobs) >= 1
@@ -80,7 +83,11 @@ def test_text_stylometry_and_unified_evidence_rules():
     )
     modules, claims, citations = run_text_forensics(sample_text)
     text_mod = next(m for m in modules if m.module_name == "text_forensics")
+    text_ml = next(m for m in modules if m.module_name == "text_neural_classifier")
     assert text_mod.execution_status == "completed"
+    assert text_ml.execution_status == "completed"
+    assert text_ml.confidence_score is not None
+    assert "features" in text_ml.observations
     assert len(claims) >= 2
     assert len(citations) == 1
 

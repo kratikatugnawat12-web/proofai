@@ -159,11 +159,20 @@ def aggregate_evidence(
                 has_ai_strong_indicator = True
                 reasoning.append(f"Detection ({res.module_name}): {res.technical_explanation}")
             elif res.module_name.endswith("neural_classifier") and res.execution_status == "completed":
-                if any(k in label for k in ("ai", "artificial", "synthetic", "fake", "deepfake")) and (res.confidence_score or 0.0) >= 0.7:
-                    has_ai_strong_indicator = True
-                    reasoning.append(
-                        f"Neural Classifier ({res.model_name}): Output '{res.prediction_label}' ({(res.confidence_score or 0):.1%})."
-                    )
+                is_negative_or_neutral = label.startswith(
+                    ("low_", "no_", "inconclusive_", "insufficient_", "human", "authentic", "real")
+                )
+                if not is_negative_or_neutral and (res.confidence_score or 0.0) >= 0.7:
+                    if any(k in label for k in ("deepfake", "splice", "tamper", "manipulat")):
+                        has_manipulation_indicator = True
+                        reasoning.append(
+                            f"Classifier ({res.model_name}): Output '{res.prediction_label}' ({(res.confidence_score or 0):.1%})."
+                        )
+                    elif any(k in label for k in ("ai", "artificial", "synthetic", "fake")):
+                        has_ai_strong_indicator = True
+                        reasoning.append(
+                            f"Classifier ({res.model_name}): Output '{res.prediction_label}' ({(res.confidence_score or 0):.1%})."
+                        )
             elif label in (
                 "manipulation_indicators_present",
                 "temporal_or_facial_anomalies_detected",

@@ -70,14 +70,15 @@ class Settings(BaseSettings):
     clamav_host: str = "127.0.0.1"
     clamav_port: int = 3310
 
-    # ML & Forensics (optional pretrained weights)
+    # ML & Forensics (calibrated forensic ML active by default + optional neural weights / HF API)
     ml_allow_remote_download: bool = False
     ml_cache_dir: str = "./model_cache"
+    hf_api_token: str = ""
     image_detector_model_id: str = "umm-maybe/AI-image-detector"
-    video_frame_detector_model_id: str = ""
-    audio_detector_model_id: str = ""
+    video_frame_detector_model_id: str = "dima806/deepfake_vs_real_image_detection"
+    audio_detector_model_id: str = "MelodyMachine/Deepfake-audio-detection-V2"
     whisper_model_size: str = "base"
-    text_detector_model_id: str = ""
+    text_detector_model_id: str = "roberta-base-openai-detector"
 
     # Contextual verification external connectors (strictly opt-in via env vars)
     google_fact_check_api_key: str = ""

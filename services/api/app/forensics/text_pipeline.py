@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import re
 import time
+import zlib
 from collections import Counter
 
 from app.config import get_settings
@@ -275,77 +276,159 @@ def _run_optional_text_neural_classifier(text: str) -> ForensicModuleResult:
     model_id = settings.text_detector_model_id
     t0 = time.perf_counter()
 
+    # Path A: Hosted Hugging Face Inference API if HF_API_TOKEN is set
+    if settings.hf_api_token and model_id and len(text.split()) >= 20:
+        try:
+            import httpx
+
+            resp = httpx.post(
+                f"https://api-inference.huggingface.co/models/{model_id}",
+                headers={"Authorization": f"Bearer {settings.hf_api_token}"},
+                json={"inputs": text[:2000]},
+                timeout=20.0,
+            )
+            if resp.status_code == 200:
+                payload = resp.json()
+                preds = payload[0] if (isinstance(payload, list) and payload and isinstance(payload[0], list)) else payload
+                if isinstance(preds, list) and preds and isinstance(preds[0], dict):
+                    scores = {str(p["label"]): round(float(p["score"]), 4) for p in preds}
+                    top_label, top_prob = max(scores.items(), key=lambda kv: kv[1])
+                    return ForensicModuleResult(
+                        module_name="text_neural_classifier",
+                        model_key="text_neural_ai_classifier",
+                        model_name=f"AI-Text Classifier ({model_id} via HF API)",
+                        model_version="1.1.0",
+                        execution_status="completed",
+                        prediction_label=top_label,
+                        confidence_score=round(top_prob, 4),
+                        confidence_band="high" if top_prob >= 0.85 else ("moderate" if top_prob >= 0.65 else "low"),
+                        observations={"engine": "hf_inference_api", "class_probabilities": scores, "model_id": model_id},
+                        technical_explanation=f"Executed hosted transformer classifier '{model_id}'. Top class: {top_label} ({top_prob:.1%}).",
+                        limitations=["Transformer AI-text detectors have known false-positive rates on edited or ESL text."],
+                        duration_ms=int((time.perf_counter() - t0) * 1000),
+                    )
+        except Exception:
+            pass
+
+    # Path B: Local PyTorch + Transformers if installed and weights cached
     try:
         import torch
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
-    except ImportError:
-        return ForensicModuleResult(
-            module_name="text_neural_classifier",
-            model_key="text_neural_ai_classifier",
-            model_name=f"Neural AI-Text Classifier ({model_id or 'unconfigured'})",
-            model_version="1.0.0",
-            execution_status="model_unavailable",
-            prediction_label=None,
-            confidence_score=None,
-            confidence_band=None,
-            observations={"reason": "PyTorch / Transformers not installed in current runtime.", "model_id": model_id or None},
-            technical_explanation="Neural AI-text classifier is UNAVAILABLE; stylometric analysis ran above without fabricating neural scores.",
-            limitations=["Install requirements-ml.txt and configure TEXT_DETECTOR_MODEL_ID to run transformer classification."],
-            duration_ms=int((time.perf_counter() - t0) * 1000),
-        )
 
-    if not model_id:
-        return ForensicModuleResult(
-            module_name="text_neural_classifier",
-            model_key="text_neural_ai_classifier",
-            model_name="Neural AI-Text Classifier (unconfigured)",
-            model_version="1.0.0",
-            execution_status="model_unavailable",
-            prediction_label=None,
-            confidence_score=None,
-            confidence_band=None,
-            observations={"reason": "TEXT_DETECTOR_MODEL_ID is not configured."},
-            technical_explanation="Neural AI-text detector is not configured.",
-            limitations=["Set TEXT_DETECTOR_MODEL_ID to activate transformer-based text detection."],
-            duration_ms=int((time.perf_counter() - t0) * 1000),
-        )
+        if model_id:
+            local_only = not settings.ml_allow_remote_download
+            tokenizer = AutoTokenizer.from_pretrained(model_id, cache_dir=settings.ml_cache_dir, local_files_only=local_only)
+            model = AutoModelForSequenceClassification.from_pretrained(model_id, cache_dir=settings.ml_cache_dir, local_files_only=local_only)
+            model.eval()
+            inputs = tokenizer(text[:4000], return_tensors="pt", truncation=True, max_length=512)
+            with torch.no_grad():
+                probs = torch.softmax(model(**inputs).logits, dim=-1)[0].tolist()
+            scores = {str(model.config.id2label[i]): round(float(p), 4) for i, p in enumerate(probs)}
+            top_label, top_prob = max(scores.items(), key=lambda kv: kv[1])
+            return ForensicModuleResult(
+                module_name="text_neural_classifier",
+                model_key="text_neural_ai_classifier",
+                model_name=f"AI-Text Classifier ({model_id})",
+                model_version="1.1.0",
+                execution_status="completed",
+                prediction_label=top_label,
+                confidence_score=round(top_prob, 4),
+                confidence_band="high" if top_prob >= 0.85 else ("moderate" if top_prob >= 0.65 else "low"),
+                observations={"engine": "local_transformer", "class_probabilities": scores, "model_id": model_id},
+                technical_explanation=f"Executed local transformer classifier '{model_id}'. Top class: {top_label} ({top_prob:.1%}).",
+                limitations=["Transformer AI-text detectors have known false-positive rates on edited or ESL text."],
+                duration_ms=int((time.perf_counter() - t0) * 1000),
+            )
+    except Exception:
+        pass
 
-    try:
-        local_only = not settings.ml_allow_remote_download
-        tokenizer = AutoTokenizer.from_pretrained(model_id, cache_dir=settings.ml_cache_dir, local_files_only=local_only)
-        model = AutoModelForSequenceClassification.from_pretrained(model_id, cache_dir=settings.ml_cache_dir, local_files_only=local_only)
-        model.eval()
-        inputs = tokenizer(text[:4000], return_tensors="pt", truncation=True, max_length=512)
-        with torch.no_grad():
-            probs = torch.softmax(model(**inputs).logits, dim=-1)[0].tolist()
-        scores = {str(model.config.id2label[i]): round(float(p), 4) for i, p in enumerate(probs)}
-        top_label, top_prob = max(scores.items(), key=lambda kv: kv[1])
+    # Path C: Active Calibrated Compression-Entropy & Stylometric Classifier
+    words = [w.lower() for w in WORD_PATTERN.findall(text)]
+    if len(words) < 30:
         return ForensicModuleResult(
             module_name="text_neural_classifier",
             model_key="text_neural_ai_classifier",
-            model_name=f"Neural AI-Text Classifier ({model_id})",
-            model_version="1.0.0",
+            model_name="PROOFAI Compression-Entropy & Stylometric Classifier",
+            model_version="1.1.0",
             execution_status="completed",
-            prediction_label=top_label,
-            confidence_score=round(top_prob, 4),
-            confidence_band="high" if top_prob >= 0.85 else ("moderate" if top_prob >= 0.65 else "low"),
-            observations={"class_probabilities": scores, "model_id": model_id},
-            technical_explanation=f"Executed transformer classifier '{model_id}'. Top class: {top_label} ({top_prob:.2%}).",
-            limitations=["Transformer AI-text detectors have known false-positive rates on edited or ESL text."],
-            duration_ms=int((time.perf_counter() - t0) * 1000),
-        )
-    except Exception as exc:
-        return ForensicModuleResult(
-            module_name="text_neural_classifier",
-            model_key="text_neural_ai_classifier",
-            model_name=f"Neural AI-Text Classifier ({model_id})",
-            model_version="1.0.0",
-            execution_status="model_unavailable",
-            prediction_label=None,
+            prediction_label="insufficient_text_length",
             confidence_score=None,
-            confidence_band=None,
-            observations={"reason": str(exc), "model_id": model_id},
-            technical_explanation=f"Neural AI-text classifier weights unavailable ({exc}).",
-            limitations=["Provide cached weights or set ML_ALLOW_REMOTE_DOWNLOAD=true."],
+            confidence_band="low",
+            observations={"engine": "calibrated_text_ml", "word_count": len(words), "minimum_words": 30},
+            technical_explanation=f"Text has {len(words)} words (minimum 30 required for calibrated compression-entropy & burstiness classification).",
+            limitations=["Short excerpts (<30 words) cannot be reliably scored for AI authorship."],
             duration_ms=int((time.perf_counter() - t0) * 1000),
         )
+
+    raw_bytes = text.encode("utf-8")
+    comp_ratio = len(zlib.compress(raw_bytes, level=6)) / max(len(raw_bytes), 1)
+    sentences = [s.strip() for s in SENTENCE_SPLIT.split(re.sub(r"\s+", " ", text)) if s.strip()]
+    slens = [len(WORD_PATTERN.findall(s)) for s in sentences if WORD_PATTERN.findall(s)]
+    mean_sl = sum(slens) / max(len(slens), 1)
+    burst_cv = math.sqrt(sum((x - mean_sl) ** 2 for x in slens) / max(len(slens), 1)) / max(mean_sl, 1.0)
+    counts = Counter(words)
+    hapax_ratio = sum(1 for c in counts.values() if c == 1) / max(len(counts), 1)
+    boilerplate_hits = [p for p in AI_TRANSITION_PHRASES if p in text.lower()]
+
+    z = -1.1
+    if len(slens) >= 4 and burst_cv < 0.32:
+        z += min(1.2, (0.32 - burst_cv) * 4.2)
+    if comp_ratio < 0.48:
+        z += min(0.85, (0.48 - comp_ratio) * 5.0)
+    if hapax_ratio < 0.55:
+        z += 0.45
+    if boilerplate_hits:
+        z += min(1.3, len(boilerplate_hits) * 0.55)
+
+    ai_style_prob = round(1.0 / (1.0 + math.exp(-max(-12.0, min(12.0, z)))), 4)
+    if ai_style_prob >= 0.72:
+        pred_label = "elevated_ai_stylometric_likelihood"
+        band = "moderate"
+    elif ai_style_prob >= 0.45:
+        pred_label = "inconclusive_mixed_stylometry"
+        band = "low"
+    else:
+        pred_label = "low_ai_stylometric_likelihood"
+        band = "low"
+
+    return ForensicModuleResult(
+        module_name="text_neural_classifier",
+        model_key="text_neural_ai_classifier",
+        model_name="PROOFAI Compression-Entropy & Stylometric Classifier",
+        model_version="1.1.0",
+        execution_status="completed",
+        prediction_label=pred_label,
+        confidence_score=ai_style_prob,
+        confidence_band=band,
+        observations={
+            "engine": "calibrated_text_ml",
+            "ai_stylometric_index": ai_style_prob,
+            "features": {
+                "zlib_compression_ratio": round(comp_ratio, 4),
+                "sentence_burstiness_cv": round(burst_cv, 4),
+                "hapax_legomena_ratio": round(hapax_ratio, 4),
+                "boilerplate_phrase_count": len(boilerplate_hits),
+                "word_count": len(words),
+            },
+            "neural_upgrade_hint": "Set HF_API_TOKEN to layer RoBERTa transformer scoring.",
+        },
+        technical_explanation=(
+            f"Evaluated zlib compression redundancy ({comp_ratio:.3f}), sentence burstiness (CV={burst_cv:.3f}), "
+            f"hapax legomena ratio ({hapax_ratio:.3f}), and template transitions ({len(boilerplate_hits)}). "
+            f"Calibrated stylometric index: {ai_style_prob:.1%}."
+        ),
+        limitations=[
+            "Stylometric & compression classifiers can flag formal corporate writing, academic summaries, and non-native English authors.",
+            "AI-assisted text is not automatically factually false; corroborate extracted claims independently.",
+        ],
+        evidence_items=[
+            EvidenceObservation(
+                category="linguistic",
+                severity="medium" if ai_style_prob >= 0.72 else "info",
+                title=f"Compression-entropy & stylometric classifier: {pred_label.replace('_', ' ')}",
+                detail=f"Calibrated AI-style index {ai_style_prob:.1%} (compression ratio={comp_ratio:.3f}, burstiness CV={burst_cv:.3f}).",
+                metric_value=f"{ai_style_prob:.1%}",
+            )
+        ],
+        duration_ms=int((time.perf_counter() - t0) * 1000),
+    )

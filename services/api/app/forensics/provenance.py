@@ -89,19 +89,35 @@ def run_provenance_inspection(
     xmp_creator, xmp_actions, digital_source = _inspect_xmp_history(data)
 
     # Try full cryptographic C2PA SDK verification first if installed
+    sdk_available = False
     try:
+        import io
         import json
 
         import c2pa
 
-        ext = os.path.splitext(filename)[1] or ".bin"
-        with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as tmp:
-            tmp.write(data)
-            tmp_path = tmp.name
+        sdk_available = True
+        manifest_str = None
         try:
-            reader = c2pa.Reader.from_file(tmp_path)
+            reader = c2pa.Reader(mime_type, io.BytesIO(data))
             manifest_str = reader.json()
-            manifest = json.loads(manifest_str) if manifest_str else {}
+        except Exception:
+            ext = os.path.splitext(filename)[1] or ".bin"
+            tmp_path = None
+            try:
+                with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as tmp:
+                    tmp.write(data)
+                    tmp_path = tmp.name
+                reader = c2pa.Reader.from_file(tmp_path)
+                manifest_str = reader.json()
+            except Exception:
+                manifest_str = None
+            finally:
+                if tmp_path and os.path.exists(tmp_path):
+                    os.unlink(tmp_path)
+
+        if manifest_str:
+            manifest = json.loads(manifest_str)
             active_label = manifest.get("active_manifest")
             active = (manifest.get("manifests") or {}).get(active_label, {}) if active_label else {}
             val_status = manifest.get("validation_status") or []
@@ -114,25 +130,20 @@ def run_provenance_inspection(
                 c2pa_detected=True,
                 verification_status="signature_invalid" if has_errors else "provenance_verified",
                 signature_valid=not has_errors,
-                claim_generator=active.get("claim_generator") or xmp_creator,
-                issuer=sig_info.get("issuer"),
-                signing_time=sig_info.get("time"),
+                claim_generator=_clean_text(active.get("claim_generator"), 180) or xmp_creator,
+                issuer=_clean_text(sig_info.get("issuer"), 180),
+                signing_time=_clean_text(sig_info.get("time"), 80),
                 actions=xmp_actions,
                 assertions={
                     "active_manifest": active_label,
                     "validation_status": val_status,
                     "digital_source_type": digital_source,
+                    "c2pa_sdk_verified": True,
                 },
                 raw_manifest=manifest,
                 limitations_note="Verified cryptographically with c2pa-python against embedded manifest signatures.",
             )
             return _build_provenance_result(inspection, t0, sdk_used=True), inspection
-        except Exception:
-            # No C2PA manifest found by SDK or unsupported format; continue to binary/XMP scan
-            pass
-        finally:
-            if os.path.exists(tmp_path):
-                os.unlink(tmp_path)
     except ImportError:
         pass
 
@@ -180,7 +191,7 @@ def run_provenance_inspection(
             ),
         )
 
-    return _build_provenance_result(inspection, t0, sdk_used=False), inspection
+    return _build_provenance_result(inspection, t0, sdk_used=sdk_available), inspection
 
 
 def _build_provenance_result(
@@ -265,8 +276,8 @@ def _build_provenance_result(
         module_name="provenance",
         model_key="provenance_c2pa_inspector_v1",
         model_name="PROOFAI C2PA & XMP Content Credentials Verifier",
-        model_version="1.0.0",
-        execution_status="completed" if sdk_used else "baseline_only",
+        model_version="1.1.0",
+        execution_status="completed" if (sdk_used or insp.verification_status != "manifest_present_unverified") else "baseline_only",
         prediction_label=insp.verification_status,
         confidence_score=None,
         confidence_band="high" if insp.verification_status in ("provenance_verified", "signature_invalid") else "low",

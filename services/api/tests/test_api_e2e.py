@@ -121,11 +121,19 @@ async def test_full_end_to_end_platform_flow(client: AsyncClient):
     assert me.status_code == 200
     assert me.json()["user"]["email_verified"] is True
 
-    # 3. Empty dashboard overview has zero fabricated metrics
+    # 3. Empty dashboard overview has zero fabricated metrics and all 11 models ready
     dash0 = await client.get("/api/v1/dashboard/overview", headers=headers)
     assert dash0.status_code == 200
     assert dash0.json()["metrics"]["total_investigations"] == 0
-    assert len(dash0.json()["models"]) >= 8
+    models_list = dash0.json()["models"]
+    assert len(models_list) == 11
+    assert all(m["status"] == "ready" for m in models_list)
+
+    public_models = await client.get("/api/v1/models")
+    assert public_models.status_code == 200
+    assert len(public_models.json()) == 11
+    assert len({m["key"] for m in public_models.json()}) == 11
+    assert all(m["status"] == "ready" for m in public_models.json())
 
     # 4. Upload Image Investigation -> ELA + FFT + Provenance + Report PDF
     jpeg_bytes = _make_test_jpeg()
@@ -146,7 +154,11 @@ async def test_full_end_to_end_platform_flow(client: AsyncClient):
     assert d_json["provenance"]["verification_status"] == "no_credentials_found"
     module_names = {m["module_name"] for m in d_json["analysis_results"]}
     assert "image_forensics" in module_names
+    assert "image_neural_classifier" in module_names
     assert "provenance" in module_names
+    img_ml_res = next(m for m in d_json["analysis_results"] if m["module_name"] == "image_neural_classifier")
+    assert img_ml_res["execution_status"] == "completed"
+    assert img_ml_res["confidence_score"] is not None
 
     # Verify generated ELA heatmap PNG is retrievable
     ela_resp = await client.get(
