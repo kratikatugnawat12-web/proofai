@@ -8,7 +8,12 @@ from typing import Literal
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-_ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
+_CONFIG_PATH = Path(__file__).resolve()
+_ROOT_ENV = (
+    _CONFIG_PATH.parents[3] / ".env"
+    if len(_CONFIG_PATH.parents) > 3
+    else _CONFIG_PATH.parents[-1] / ".env"
+)
 
 
 class Settings(BaseSettings):
