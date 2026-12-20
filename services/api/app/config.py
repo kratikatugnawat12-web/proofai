@@ -95,10 +95,15 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins(self) -> list[str]:
-        origins = [self.web_origin.rstrip("/")]
+        raw = self.web_origin.strip().rstrip("/")
+        if raw and not raw.startswith(("http://", "https://")):
+            raw = f"https://{raw}"
+        origins = [raw] if raw else []
         if self.extra_allowed_origins:
             for item in self.extra_allowed_origins.split(","):
                 cleaned = item.strip().rstrip("/")
+                if cleaned and not cleaned.startswith(("http://", "https://")):
+                    cleaned = f"https://{cleaned}"
                 if cleaned and cleaned not in origins:
                     origins.append(cleaned)
         return origins

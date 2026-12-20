@@ -4,113 +4,52 @@ services:
     runtime: docker
     dockerfilePath: ./services/api/Dockerfile
     dockerContext: ./services/api
-    plan: starter
+    plan: free
     healthCheckPath: /api/v1/health
     envVars:
       - key: APP_ENV
         value: production
       - key: COOKIE_SECURE
         value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
       - key: CELERY_TASK_ALWAYS_EAGER
-        value: "false"
+        value: "true"
+      - key: STORAGE_BACKEND
+        value: local
+      - key: LOCAL_STORAGE_DIR
+        value: /tmp/proofai_storage
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_URL
         fromDatabase:
           name: proofai-db
           property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: proofai-redis
-          property: connectionString
-      - key: CELERY_BROKER_URL
-        fromService:
-          type: redis
-          name: proofai-redis
-          property: connectionString
-      - key: CELERY_RESULT_BACKEND
-        fromService:
-          type: redis
-          name: proofai-redis
-          property: connectionString
-      - key: WEB_ORIGIN
-        sync: false
-      - key: STORAGE_BACKEND
-        value: s3
-      - key: S3_ENDPOINT_URL
-        sync: false
-      - key: S3_ACCESS_KEY
-        sync: false
-      - key: S3_SECRET_KEY
-        sync: false
-      - key: S3_BUCKET
-        value: proofai-evidence
-
-  - type: worker
-    name: proofai-worker
-    runtime: docker
-    dockerfilePath: ./services/api/Dockerfile
-    dockerContext: ./services/api
-    dockerCommand: celery -A app.worker.celery_app worker --loglevel=info -Q default,media-heavy,verification
-    plan: starter
-    envVars:
-      - key: APP_ENV
-        value: production
-      - key: JWT_SECRET
-        fromService:
-          type: web
-          name: proofai-api
-          envVarKey: JWT_SECRET
-      - key: DATABASE_URL
+      - key: SYNC_DATABASE_URL
         fromDatabase:
           name: proofai-db
           property: connectionString
-      - key: REDIS_URL
+      - key: WEB_ORIGIN
         fromService:
-          type: redis
-          name: proofai-redis
-          property: connectionString
-      - key: CELERY_BROKER_URL
-        fromService:
-          type: redis
-          name: proofai-redis
-          property: connectionString
-      - key: CELERY_RESULT_BACKEND
-        fromService:
-          type: redis
-          name: proofai-redis
-          property: connectionString
-      - key: STORAGE_BACKEND
-        value: s3
-      - key: S3_ENDPOINT_URL
-        sync: false
-      - key: S3_ACCESS_KEY
-        sync: false
-      - key: S3_SECRET_KEY
-        sync: false
-      - key: S3_BUCKET
-        value: proofai-evidence
+          type: web
+          name: proofai-web
+          property: host
 
   - type: web
     name: proofai-web
     runtime: docker
     dockerfilePath: ./apps/web/Dockerfile
     dockerContext: ./apps/web
-    plan: starter
+    plan: free
     envVars:
-      - key: NEXT_PUBLIC_API_URL
-        sync: false
       - key: API_INTERNAL_URL
-        sync: false
-
-  - type: redis
-    name: proofai-redis
-    plan: starter
-    ipAllowList: []
+        fromService:
+          type: web
+          name: proofai-api
+          property: host
 
 databases:
   - name: proofai-db
     databaseName: proofai
     user: proofai
-    plan: starter
+    plan: free

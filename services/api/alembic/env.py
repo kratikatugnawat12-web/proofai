@@ -16,7 +16,12 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
-    return get_settings().sync_database_url
+    url = get_settings().sync_database_url
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://") and "+psycopg" not in url:
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
 
 
 def run_migrations_offline() -> None:

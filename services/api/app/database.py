@@ -12,12 +12,22 @@ from sqlalchemy.ext.asyncio import (
 from app.config import get_settings
 
 
+def normalize_async_database_url(url: str) -> str:
+    """Normalize standard PostgreSQL URLs (e.g. Render/Railway) to asyncpg driver."""
+    if url.startswith("postgres://"):
+        return "postgresql+asyncpg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://") and "+asyncpg" not in url and "+psycopg" not in url:
+        return "postgresql+asyncpg://" + url[len("postgresql://") :]
+    return url
+
+
 def _build_engine(url: str) -> AsyncEngine:
+    normalized = normalize_async_database_url(url)
     connect_args: dict[str, object] = {}
-    if url.startswith("sqlite"):
+    if normalized.startswith("sqlite"):
         connect_args["check_same_thread"] = False
     return create_async_engine(
-        url,
+        normalized,
         echo=False,
         pool_pre_ping=True,
         connect_args=connect_args,
