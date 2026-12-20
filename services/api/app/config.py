@@ -1,0 +1,113 @@
+from __future__ import annotations
+
+import secrets
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=str(_ROOT_ENV),
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # Core
+    app_env: Literal["development", "test", "staging", "production"] = "development"
+    app_name: str = "PROOFAI"
+    api_host: str = "127.0.0.1"
+    api_port: int = 8000
+    web_origin: str = "http://localhost:3000"
+    extra_allowed_origins: str = ""
+
+    # Database
+    database_url: str = "sqlite+aiosqlite:///./proofai_dev.db"
+    sync_database_url: str = "sqlite:///./proofai_dev.db"
+    test_database_url: str = "sqlite+aiosqlite:///:memory:"
+
+    # Redis & Celery
+    redis_url: str = "redis://127.0.0.1:6379/0"
+    celery_broker_url: str = "redis://127.0.0.1:6379/1"
+    celery_result_backend: str = "redis://127.0.0.1:6379/2"
+    celery_task_always_eager: bool = True
+
+    # Storage (S3 / MinIO or local filesystem fallback for dev)
+    storage_backend: Literal["s3", "local"] = "local"
+    s3_endpoint_url: str = "http://127.0.0.1:9000"
+    s3_public_endpoint_url: str = "http://127.0.0.1:9000"
+    s3_access_key: str = ""
+    s3_secret_key: str = ""
+    s3_bucket: str = "proofai-evidence"
+    s3_region: str = "us-east-1"
+    local_storage_dir: str = "./storage_data"
+
+    # Security & Auth
+    jwt_secret: str = Field(default_factory=lambda: secrets.token_urlsafe(48))
+    jwt_algorithm: str = "HS256"
+    access_token_ttl_minutes: int = 30
+    refresh_token_ttl_days: int = 14
+    cookie_secure: bool = False
+    cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+    cookie_domain: str = ""
+    rate_limit_requests_per_minute: int = 120
+    auth_rate_limit_per_minute: int = 20
+    max_upload_mb_default: int = 100
+
+    # Malware scanning
+    clamav_enabled: bool = False
+    clamav_host: str = "127.0.0.1"
+    clamav_port: int = 3310
+
+    # ML & Forensics (optional pretrained weights)
+    ml_allow_remote_download: bool = False
+    ml_cache_dir: str = "./model_cache"
+    image_detector_model_id: str = "umm-maybe/AI-image-detector"
+    video_frame_detector_model_id: str = ""
+    audio_detector_model_id: str = ""
+    whisper_model_size: str = "base"
+    text_detector_model_id: str = ""
+
+    # Contextual verification external connectors (strictly opt-in via env vars)
+    google_fact_check_api_key: str = ""
+    tavily_api_key: str = ""
+    brave_search_api_key: str = ""
+
+    # Billing (Stripe-ready; never fake checkout)
+    stripe_secret_key: str = ""
+    stripe_webhook_secret: str = ""
+    stripe_price_pro: str = ""
+    stripe_price_business: str = ""
+    stripe_price_enterprise: str = ""
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def validate_jwt_secret(cls, value: str) -> str:
+        if len(value) < 32:
+            raise ValueError("JWT_SECRET must be at least 32 characters.")
+        return value
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        origins = [self.web_origin.rstrip("/")]
+        if self.extra_allowed_origins:
+            for item in self.extra_allowed_origins.split(","):
+                cleaned = item.strip().rstrip("/")
+                if cleaned and cleaned not in origins:
+                    origins.append(cleaned)
+        return origins
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()

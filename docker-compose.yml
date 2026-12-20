@@ -1,0 +1,118 @@
+name: proofai
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-proofai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-proofai_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-proofai}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - proofai_pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-proofai} -d ${POSTGRES_DB:-proofai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - proofai_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: pgsty/minio:latest
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-proofai_minio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-proofai_minio_secret}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - proofai_minio_data:/data
+
+  clamav:
+    image: clamav/clamav:stable
+    profiles: ["security"]
+    restart: unless-stopped
+    ports:
+      - "3310:3310"
+
+  api:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    profiles: ["full"]
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-proofai}:${POSTGRES_PASSWORD:-proofai_dev_password}@postgres:5432/${POSTGRES_DB:-proofai}
+      SYNC_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-proofai}:${POSTGRES_PASSWORD:-proofai_dev_password}@postgres:5432/${POSTGRES_DB:-proofai}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      S3_ENDPOINT_URL: http://minio:9000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    profiles: ["full"]
+    restart: unless-stopped
+    command: ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=info", "-Q", "default,media-heavy,verification"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-proofai}:${POSTGRES_PASSWORD:-proofai_dev_password}@postgres:5432/${POSTGRES_DB:-proofai}
+      SYNC_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-proofai}:${POSTGRES_PASSWORD:-proofai_dev_password}@postgres:5432/${POSTGRES_DB:-proofai}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      S3_ENDPOINT_URL: http://minio:9000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    profiles: ["full"]
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      API_INTERNAL_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  proofai_pg_data:
+  proofai_redis_data:
+  proofai_minio_data:

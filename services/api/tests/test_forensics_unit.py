@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+import os
+import tempfile
+
+import cv2
+import numpy as np
+
+from app.forensics.evidence_engine import aggregate_evidence
+from app.forensics.provenance import run_provenance_inspection
+from app.forensics.text_pipeline import run_text_forensics
+from app.forensics.video_pipeline import run_video_forensics
+
+
+def test_video_pipeline_real_mp4_decoding():
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmp:
+            tmp_path = tmp.name
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        writer = cv2.VideoWriter(tmp_path, fourcc, 10.0, (160, 120))
+        for i in range(15):
+            frame = np.full((120, 160, 3), fill_value=(i * 12) % 255, dtype=np.uint8)
+            cv2.rectangle(frame, (20 + i * 4, 20), (60 + i * 4, 80), (200, 120, 80), -1)
+            writer.write(frame)
+        writer.release()
+
+        with open(tmp_path, "rb") as fh:
+            video_bytes = fh.read()
+
+        results = run_video_forensics(video_bytes, "synthetic_clip.mp4")
+        vid_mod = next(r for r in results if r.module_name == "video_forensics")
+        assert vid_mod.execution_status == "completed"
+        assert vid_mod.observations["video_metadata"]["width"] == 160
+        assert len(vid_mod.observations["frame_timeline"]) >= 4
+        assert len(vid_mod.generated_blobs) >= 1
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+
+
+def test_provenance_c2pa_jumbf_and_non_penalty():
+    plain_bytes = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+    mod1, insp1 = run_provenance_inspection(plain_bytes, "photo.jpg", "image/jpeg")
+    assert insp1.c2pa_detected is False
+    assert insp1.verification_status == "no_credentials_found"
+
+    # Simulated JUMBF/C2PA structural marker + XMP CreatorTool
+    c2pa_bytes = (
+        plain_bytes
+        + b"jumb\x00\x00c2pa"
+        + b'<x:xmpmeta xmp:CreatorTool="Adobe Photoshop 26.0" stEvt:action="edited" stEvt:softwareAgent="Photoshop"></x:xmpmeta>'
+    )
+    mod2, insp2 = run_provenance_inspection(c2pa_bytes, "signed.jpg", "image/jpeg")
+    assert insp2.c2pa_detected is True
+    assert insp2.verification_status == "manifest_present_unverified"
+    assert insp2.claim_generator == "Adobe Photoshop 26.0"
+    assert len(insp2.actions) == 1
+
+
+def test_text_stylometry_and_unified_evidence_rules():
+    sample_text = (
+        "In 2024, independent researchers verified that 68% of social platforms strip EXIF camera metadata during compression. "
+        "According to https://example.org/report-2024, missing provenance credentials cannot prove visual forgery. "
+        "Meanwhile, newsroom teams reported a 42% increase in synthetic audio phishing attempts across financial desks. "
+        "Forensic examiners cross-checked spectral rolloff curves against primary call logs before issuing assessments. "
+        "Because stylistic uniformity also appears in formal technical prose, reviewers must evaluate source citations separately."
+    )
+    modules, claims, citations = run_text_forensics(sample_text)
+    text_mod = next(m for m in modules if m.module_name == "text_forensics")
+    assert text_mod.execution_status == "completed"
+    assert len(claims) >= 2
+    assert len(citations) == 1
+
+    unified = aggregate_evidence(modality="text", module_results=modules, claims_data=[])
+    assert unified.overall_assessment in ("authenticity_unverified", "ai_generated_indicators")
+    assert "detection_evidence" in unified.evidence_summary["pillars"]
+    assert "provenance_evidence" in unified.evidence_summary["pillars"]

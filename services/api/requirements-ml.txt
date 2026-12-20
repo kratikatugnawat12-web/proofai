@@ -1,0 +1,11 @@
+# Optional Heavy ML & Audio Deep-Learning Dependencies
+# Install on Python 3.11/3.12 (or inside the Docker worker image) to activate
+# neural detectors, librosa full pipeline, C2PA SDK, and Whisper ASR.
+torch>=2.5.0
+torchvision>=0.20.0
+transformers>=4.46.0
+scikit-learn>=1.5.0
+librosa>=0.10.2
+soundfile>=0.12.1
+faster-whisper>=1.1.0
+c2pa-python>=0.6.0
