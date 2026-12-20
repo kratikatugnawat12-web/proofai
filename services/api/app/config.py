@@ -100,15 +100,23 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins(self) -> list[str]:
-        raw = self.web_origin.strip().rstrip("/")
-        if raw and not raw.startswith(("http://", "https://")):
-            raw = f"https://{raw}"
-        origins = [raw] if raw else []
+        def _normalize(origin: str) -> str:
+            cleaned = origin.strip().rstrip("/")
+            if not cleaned:
+                return ""
+            if cleaned.startswith(("http://", "https://")):
+                return cleaned
+            if "." not in cleaned and ":" not in cleaned:
+                return f"https://{cleaned}.onrender.com"
+            return f"https://{cleaned}"
+
+        origins: list[str] = []
+        primary = _normalize(self.web_origin)
+        if primary:
+            origins.append(primary)
         if self.extra_allowed_origins:
             for item in self.extra_allowed_origins.split(","):
-                cleaned = item.strip().rstrip("/")
-                if cleaned and not cleaned.startswith(("http://", "https://")):
-                    cleaned = f"https://{cleaned}"
+                cleaned = _normalize(item)
                 if cleaned and cleaned not in origins:
                     origins.append(cleaned)
         return origins

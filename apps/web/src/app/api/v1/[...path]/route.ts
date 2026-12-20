@@ -11,6 +11,10 @@ function resolveBackendBaseUrl(): string {
   if (raw.includes(":") && !raw.includes(".onrender.com")) {
     return `http://${raw}`;
   }
+  if (!raw.includes(".") && !raw.includes(":")) {
+    // Render Blueprint `fromService.property: host` injects bare service slug (e.g. proofai-api-1lpd)
+    return `https://${raw}.onrender.com`;
+  }
   return `https://${raw}`;
 }
 
