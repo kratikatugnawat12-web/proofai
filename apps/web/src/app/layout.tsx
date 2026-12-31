@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
+import { CyberCursor } from "@/components/cyber/CyberCursor";
 
 export const metadata: Metadata = {
   title: {
-    default: "PROOFAI — Digital Authenticity & Verified Intelligence",
-    template: "%s — PROOFAI",
+    default: "PROOFAI — Truth in a World of Artificial Reality",
+    template: "%s // PROOFAI",
   },
   description:
-    "Digital authenticity. Verified intelligence. Forensic analysis, cryptographic C2PA provenance, and evidence-based verification for images, video, audio, documents, and text.",
+    "Investigate digital content. Detect manipulation. Verify authenticity.",
   metadataBase: new URL("https://proofai-web.onrender.com"),
 };
 
@@ -18,18 +19,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Caveat:wght@500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#09090B] font-sans text-[#FAFAFA] antialiased selection:bg-[#FAFAFA] selection:text-[#09090B]">
-        <AuthProvider>{children}</AuthProvider>
+      <body className="min-h-screen bg-[#050508] font-sans text-[#F4F4F8] antialiased selection:bg-[#FF1F8F] selection:text-[#050508]">
+        <AuthProvider>
+          <CyberCursor />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

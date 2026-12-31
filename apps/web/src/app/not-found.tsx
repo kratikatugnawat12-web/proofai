@@ -5,22 +5,20 @@ import { ProofLogo } from "@/components/brand/ProofLogo";
 
 export default function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#09090B] px-6 text-center text-[#FAFAFA]">
+    <div className="analog-noise flex min-h-screen flex-col items-center justify-center bg-[#050508] px-6 text-center text-[#F4F4F8]">
       <Link href="/">
         <ProofLogo size="md" />
       </Link>
-      <div className="mt-10 font-mono text-xs uppercase tracking-[0.2em] text-[#71717A]">
-        Error 404
-      </div>
-      <h1 className="mt-3 font-display text-4xl font-medium tracking-[-0.03em] sm:text-5xl">
-        Page not found.
+      <div className="mt-10 font-display text-8xl text-outline-pink">404</div>
+      <h1 className="mt-2 font-syne text-2xl font-bold uppercase tracking-wide text-white">
+        Signal Not Found
       </h1>
-      <p className="mt-4 max-w-md text-sm text-[#A1A1AA]">
-        The requested route does not exist or has been moved.
+      <p className="mt-3 max-w-md text-sm text-[#9499AD]">
+        The requested route does not exist in this space.
       </p>
       <Link
         href="/"
-        className="mt-8 inline-flex items-center gap-2 border border-[#FAFAFA] px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#FAFAFA] transition-colors hover:bg-[#FAFAFA] hover:text-[#09090B]"
+        className="chrome-btn mt-8 inline-flex items-center gap-2 px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.18em]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Return to PROOFAI

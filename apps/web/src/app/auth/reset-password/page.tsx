@@ -33,17 +33,17 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="border border-white/[0.1] bg-[#111114] p-7">
+    <div className="chrome-surface bg-[#0A0A12]/90 p-7">
       {done ? (
         <div className="space-y-4 text-center">
-          <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
-          <h2 className="font-display text-2xl font-medium text-[#FAFAFA]">Password updated</h2>
-          <p className="text-xs text-[#A1A1AA]">
+          <CheckCircle2 className="mx-auto h-8 w-8 text-[#B8FF00]" />
+          <h2 className="font-syne text-2xl font-bold text-white">Password updated</h2>
+          <p className="text-xs text-[#9499AD]">
             All prior sessions were revoked for security. Sign in with your new password.
           </p>
           <Link
             href="/auth/login"
-            className="inline-block border border-[#FAFAFA] bg-[#FAFAFA] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#09090B]"
+            className="chrome-btn inline-block px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.16em]"
           >
             Go to Sign In
           </Link>
@@ -51,12 +51,12 @@ function ResetPasswordForm() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-200">
+            <div className="border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-200">
               {error}
             </div>
           )}
           <div>
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#B4B9CC]">
               Reset Token
             </label>
             <input
@@ -65,11 +65,11 @@ function ResetPasswordForm() {
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder="Paste reset token"
-              className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 font-mono text-xs text-[#FAFAFA] focus:border-[#FAFAFA] focus:outline-none"
+              className="mt-2 w-full border border-white/15 bg-[#050508] px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#FF1F8F] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#B4B9CC]">
               New Password (min. 10 chars)
             </label>
             <input
@@ -78,13 +78,13 @@ function ResetPasswordForm() {
               minLength={10}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] focus:border-[#FAFAFA] focus:outline-none"
+              className="mt-2 w-full border border-white/15 bg-[#050508] px-3.5 py-2.5 text-sm text-white focus:border-[#FF1F8F] focus:outline-none"
             />
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 border border-[#FAFAFA] bg-[#FAFAFA] px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#09090B] transition-colors hover:bg-transparent hover:text-[#FAFAFA] disabled:opacity-50"
+            className="chrome-btn inline-flex w-full items-center justify-center gap-2 px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.18em] disabled:opacity-50"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
             Update Password
@@ -97,17 +97,17 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#09090B] px-6 py-12 text-[#FAFAFA]">
+    <div className="analog-noise flex min-h-screen flex-col justify-center bg-[#050508] px-6 py-12 text-[#F4F4F8]">
       <div className="mx-auto w-full max-w-md">
-        <div className="mb-10">
+        <div className="mb-9">
           <Link href="/" className="inline-block">
             <ProofLogo size="md" />
           </Link>
-          <h1 className="mt-8 font-display text-3xl font-medium tracking-[-0.025em]">
-            Set new password
+          <h1 className="mt-7 font-display text-5xl uppercase leading-none text-chrome">
+            NEW PASSWORD
           </h1>
         </div>
-        <Suspense fallback={<div className="h-64 animate-pulse border border-white/10 bg-[#111114]" />}>
+        <Suspense fallback={<div className="h-64 animate-pulse border border-white/10 bg-[#0A0A12]" />}>
           <ResetPasswordForm />
         </Suspense>
       </div>

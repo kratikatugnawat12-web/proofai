@@ -1,78 +1,55 @@
 import React from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { ProofLogo } from "@/components/brand/ProofLogo";
 
-export function Footer({ theme = "dark" }: { theme?: "dark" | "light" }) {
-  const isLight = theme === "light";
-
+export function Footer() {
   return (
-    <footer
-      className={`border-t ${
-        isLight
-          ? "border-[#E4E4E7] bg-[#FAFAFA] text-[#0A0A0A]"
-          : "border-white/[0.08] bg-[#09090B] text-[#FAFAFA]"
-      }`}
-    >
-      <div className="mx-auto max-w-[1360px] px-6 py-12 sm:px-10">
-        <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-          <div className="space-y-2">
-            <ProofLogo size="sm" inverted={isLight} />
-            <p
-              className={`text-xs ${
-                isLight ? "text-[#71717A]" : "text-[#71717A]"
-              }`}
-            >
-              Digital authenticity. Verified intelligence.
+    <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#050508] text-[#F4F4F8]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 left-1/2 h-64 w-[520px] -translate-x-1/2 rounded-full bg-[#8B5CF6]/15 blur-[110px]"
+      />
+      <div className="relative mx-auto max-w-[1400px] px-5 py-14 sm:px-8">
+        <div className="flex flex-col items-start justify-between gap-10 md:flex-row md:items-end">
+          <div>
+            <ProofLogo size="lg" />
+            <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#9499AD]">
+              Digital authenticity &amp; forensic intelligence for a synthetic era.
             </p>
+            <div className="mt-3 font-hand text-base text-[#FF1F8F]">
+              verify the signal, not the hype.
+            </div>
           </div>
 
-          <div
-            className={`flex flex-wrap items-center gap-x-7 gap-y-2 text-[11px] font-medium uppercase tracking-[0.16em] ${
-              isLight ? "text-[#71717A]" : "text-[#A1A1AA]"
-            }`}
-          >
-            <Link
-              href="/product"
-              className={isLight ? "hover:text-[#0A0A0A]" : "hover:text-[#FAFAFA]"}
-            >
-              Platform
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#9499AD]">
+            <Link href="/" className="transition-colors hover:text-white">
+              Home
             </Link>
-            <Link
-              href="/how-it-works"
-              className={isLight ? "hover:text-[#0A0A0A]" : "hover:text-[#FAFAFA]"}
-            >
-              Architecture
+            <Link href="/product" className="transition-colors hover:text-white">
+              Explore
             </Link>
-            <Link
-              href="/security"
-              className={isLight ? "hover:text-[#0A0A0A]" : "hover:text-[#FAFAFA]"}
-            >
+            <Link href="/dashboard/new" className="transition-colors hover:text-[#B8FF00]">
+              Investigate
+            </Link>
+            <Link href="/pricing" className="transition-colors hover:text-white">
+              Pricing
+            </Link>
+            <Link href="/security" className="transition-colors hover:text-white">
               Security
             </Link>
             <Link
-              href="/pricing"
-              className={isLight ? "hover:text-[#0A0A0A]" : "hover:text-[#FAFAFA]"}
-            >
-              Pricing
-            </Link>
-            <Link
               href="/about"
-              className={isLight ? "hover:text-[#0A0A0A]" : "hover:text-[#FAFAFA]"}
+              className="inline-flex items-center gap-1 text-white transition-colors hover:text-[#FF1F8F]"
             >
-              About — Kratika Tugnawat
+              Kratika Tugnawat <ArrowUpRight className="h-3 w-3" />
             </Link>
           </div>
         </div>
 
-        <div
-          className={`mt-10 flex flex-col items-start justify-between gap-3 border-t pt-6 font-mono text-[11px] sm:flex-row sm:items-center ${
-            isLight
-              ? "border-[#E4E4E7] text-[#71717A]"
-              : "border-white/[0.06] text-[#71717A]"
-          }`}
-        >
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/[0.08] pt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E7385] sm:flex-row sm:items-center">
           <span>&copy; {new Date().getFullYear()} PROOFAI</span>
-          <span>C2PA &middot; FORENSIC INTELLIGENCE &middot; EVIDENCE OVER ASSUMPTION</span>
+          <span>DIGITAL AUTHENTICITY {"//"} VERIFIED INTELLIGENCE</span>
         </div>
       </div>
     </footer>

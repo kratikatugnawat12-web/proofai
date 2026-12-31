@@ -6,67 +6,67 @@ import { EditorialReveal, HairlineRule } from "@/components/editorial/MotionPrim
 const CONTROLS = [
   {
     code: "01",
-    title: "Strict File Ingestion Controls",
+    accent: "text-[#FF1F8F]",
+    title: "Validated File Handling",
     detail:
-      "Every upload undergoes backend magic-byte inspection, MIME consistency checks, strict size limits, filename sanitization, and optional ClamAV malware scanning. Uploaded files are never executed.",
+      "Every uploaded file is checked for signature integrity, format consistency, and size limits before analysis. Uploaded content is never executed.",
   },
   {
     code: "02",
-    title: "Authentication & Session Security",
+    accent: "text-[#2563FF]",
+    title: "Protected Accounts & Sessions",
     detail:
-      "Passwords are hashed with Argon2id. Sessions use rotating HttpOnly refresh tokens with replay-family revocation, server-side authorization, and full audit trails.",
+      "Strong password hashing, rotating HttpOnly refresh sessions with replay detection, and server-side access checks protect every workspace.",
   },
   {
     code: "03",
-    title: "Private Tenant Storage & Deletion",
+    accent: "text-[#8B5CF6]",
+    title: "Private Workspace Isolation",
     detail:
-      "Investigations, artifacts, and PDF dossiers are scoped strictly to their authenticated organization. Deleting an investigation purges associated stored blobs immediately.",
+      "Uploaded assets, artifacts, and PDF reports belong strictly to their authenticated organization and are permanently purged upon deletion.",
   },
   {
     code: "04",
-    title: "Honest Compliance Posture",
+    accent: "text-[#B8FF00]",
+    title: "Transparent Posture",
     detail:
-      "PROOFAI does not claim SOC 2, ISO 27001, or third-party certifications that have not been formally audited. All security controls are verifiable directly in the codebase.",
+      "PROOFAI never claims unattained compliance badges or fabricated accuracy guarantees. Every assessment states its evidence and limitations openly.",
   },
 ];
 
 export default function SecurityPage() {
   return (
-    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA]">
-      <Navbar theme="dark" />
+    <div className="min-h-screen bg-[#050508] text-[#F4F4F8]">
+      <Navbar />
 
-      <main className="mx-auto max-w-[1360px] px-6 py-20 sm:px-10 md:py-28">
+      <main className="mx-auto max-w-[1400px] px-5 pb-24 pt-28 sm:px-8 md:pt-36">
         <div className="max-w-3xl">
-          <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#71717A]">
-            Security &amp; Privacy
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#B8FF00]">
+            SECURITY &amp; PRIVACY
           </div>
-          <h1 className="mt-4 font-display text-4xl font-medium leading-[1.02] tracking-[-0.03em] sm:text-6xl">
-            Engineered for sensitive forensic evidence.
+          <h1 className="mt-4 font-display text-5xl uppercase leading-[0.9] text-chrome sm:text-7xl">
+            DESIGNED FOR
+            <br />
+            SENSITIVE EVIDENCE.
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A1A1AA]">
-            Clear data handling, cryptographic hashing, private access control, and transparent
-            limitations—without unverified compliance claims.
-          </p>
         </div>
 
-        <HairlineRule className="my-16" />
+        <HairlineRule className="my-14" />
 
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           {CONTROLS.map((c, idx) => (
-            <EditorialReveal
-              key={c.code}
-              delay={idx * 0.05}
-              className="border-t border-white/[0.1] pt-6"
-            >
-              <div className="font-mono text-[11px] text-[#71717A]">{c.code}</div>
-              <h2 className="mt-3 font-display text-xl font-medium text-[#FAFAFA]">{c.title}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">{c.detail}</p>
+            <EditorialReveal key={c.code} delay={idx * 0.05} className="chrome-surface p-7">
+              <div className={`font-display text-4xl ${c.accent}`}>{c.code}</div>
+              <h2 className="mt-3 font-syne text-xl font-extrabold uppercase text-white">
+                {c.title}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#B4B9CC]">{c.detail}</p>
             </EditorialReveal>
           ))}
         </div>
       </main>
 
-      <Footer theme="dark" />
+      <Footer />
     </div>
   );
 }

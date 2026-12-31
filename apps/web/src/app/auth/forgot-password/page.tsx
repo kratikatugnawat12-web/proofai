@@ -33,40 +33,40 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#09090B] px-6 py-12 text-[#FAFAFA]">
+    <div className="analog-noise flex min-h-screen flex-col justify-center bg-[#050508] px-6 py-12 text-[#F4F4F8]">
       <div className="mx-auto w-full max-w-md">
-        <div className="mb-10">
+        <div className="mb-9">
           <Link href="/" className="inline-block">
             <ProofLogo size="md" />
           </Link>
-          <h1 className="mt-8 font-display text-3xl font-medium tracking-[-0.025em]">
-            Reset password
+          <h1 className="mt-7 font-display text-5xl uppercase leading-none text-chrome">
+            RESET PASSWORD
           </h1>
-          <p className="mt-2 text-sm text-[#A1A1AA]">
-            Enter your account email to receive recovery instructions.
+          <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-[#9499AD]">
+            Recover account credentials
           </p>
         </div>
 
-        <div className="border border-white/[0.1] bg-[#111114] p-7">
+        <div className="chrome-surface bg-[#0A0A12]/90 p-7">
           {result ? (
             <div className="space-y-4">
-              <div className="flex items-start gap-2.5 border border-emerald-500/35 bg-emerald-500/10 p-4 text-xs text-emerald-100">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <div className="flex items-start gap-2.5 border border-[#B8FF00]/40 bg-[#B8FF00]/10 p-4 text-xs text-white">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B8FF00]" />
                 <span>{result.message}</span>
               </div>
               {result.dev_reset_token && (
-                <div className="space-y-2 border border-white/10 bg-[#09090B] p-3">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#71717A]">
-                    Development Reset Token
+                <div className="space-y-2 border border-white/15 bg-[#050508] p-3">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9499AD]">
+                    Reset Token
                   </div>
-                  <div className="break-all font-mono text-xs text-[#FAFAFA]">
+                  <div className="break-all font-mono text-xs text-white">
                     {result.dev_reset_token}
                   </div>
                   <Link
                     href={`/auth/reset-password?token=${encodeURIComponent(result.dev_reset_token)}`}
-                    className="mt-2 inline-block font-mono text-xs uppercase text-[#3B82F6] hover:underline"
+                    className="mt-2 inline-block font-mono text-xs uppercase text-[#FF1F8F] hover:underline"
                   >
-                    Open Reset Form &rarr;
+                    Open Reset Form →
                   </Link>
                 </div>
               )}
@@ -74,14 +74,14 @@ export default function ForgotPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-200">
+                <div className="border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-200">
                   {error}
                 </div>
               )}
               <div>
                 <label
                   htmlFor="email"
-                  className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]"
+                  className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#B4B9CC]"
                 >
                   Account Email
                 </label>
@@ -92,13 +92,13 @@ export default function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="analyst@organization.com"
-                  className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder-[#52525B] focus:border-[#FAFAFA] focus:outline-none"
+                  className="mt-2 w-full border border-white/15 bg-[#050508] px-3.5 py-2.5 text-sm text-white placeholder-[#5B6075] focus:border-[#FF1F8F] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 border border-[#FAFAFA] bg-[#FAFAFA] px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#09090B] transition-colors hover:bg-transparent hover:text-[#FAFAFA] disabled:opacity-50"
+                className="chrome-btn inline-flex w-full items-center justify-center gap-2 px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.18em] disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
                 Send Reset Instructions
@@ -106,9 +106,9 @@ export default function ForgotPasswordPage() {
             </form>
           )}
 
-          <div className="mt-6 border-t border-white/[0.08] pt-5 text-center text-xs text-[#A1A1AA]">
-            <Link href="/auth/login" className="hover:text-[#FAFAFA]">
-              Return to sign in
+          <div className="mt-6 border-t border-white/[0.08] pt-5 text-center font-mono text-xs text-[#9499AD]">
+            <Link href="/auth/login" className="hover:text-white">
+              Return to Sign In
             </Link>
           </div>
         </div>

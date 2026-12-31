@@ -41,25 +41,25 @@ function VerifyEmailInner() {
   }, [tokenParam]);
 
   return (
-    <div className="border border-white/[0.1] bg-[#111114] p-7">
+    <div className="chrome-surface bg-[#0A0A12]/90 p-7">
       {status === "verifying" && (
         <div className="py-6 text-center">
-          <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#FAFAFA]" />
-          <p className="mt-3 font-mono text-xs uppercase text-[#A1A1AA]">
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#FF1F8F]" />
+          <p className="mt-3 font-mono text-xs uppercase text-[#9499AD]">
             Verifying email token...
           </p>
         </div>
       )}
       {status === "verified" && (
         <div className="space-y-4 text-center">
-          <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
-          <h2 className="font-display text-2xl font-medium text-[#FAFAFA]">Email verified</h2>
-          <p className="text-xs text-[#A1A1AA]">
+          <CheckCircle2 className="mx-auto h-8 w-8 text-[#B8FF00]" />
+          <h2 className="font-syne text-2xl font-bold text-white">Email verified</h2>
+          <p className="text-xs text-[#9499AD]">
             Your email address has been confirmed.
           </p>
           <Link
             href="/dashboard"
-            className="inline-block border border-[#FAFAFA] bg-[#FAFAFA] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#09090B]"
+            className="chrome-btn inline-block px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.16em]"
           >
             Enter Console
           </Link>
@@ -74,13 +74,13 @@ function VerifyEmailInner() {
           className="space-y-4"
         >
           {error && (
-            <div className="flex items-start gap-2 border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-200">
+            <div className="flex items-start gap-2 border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-200">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
               <span>{error}</span>
             </div>
           )}
           <div>
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#B4B9CC]">
               Verification Token
             </label>
             <input
@@ -89,12 +89,12 @@ function VerifyEmailInner() {
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder="Paste verification token"
-              className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 font-mono text-xs text-[#FAFAFA] focus:border-[#FAFAFA] focus:outline-none"
+              className="mt-2 w-full border border-white/15 bg-[#050508] px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#FF1F8F] focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="w-full border border-[#FAFAFA] bg-[#FAFAFA] px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#09090B] transition-colors hover:bg-transparent hover:text-[#FAFAFA]"
+            className="chrome-btn w-full px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.18em]"
           >
             Verify Email
           </button>
@@ -106,17 +106,17 @@ function VerifyEmailInner() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#09090B] px-6 py-12 text-[#FAFAFA]">
+    <div className="analog-noise flex min-h-screen flex-col justify-center bg-[#050508] px-6 py-12 text-[#F4F4F8]">
       <div className="mx-auto w-full max-w-md">
-        <div className="mb-10">
+        <div className="mb-9">
           <Link href="/" className="inline-block">
             <ProofLogo size="md" />
           </Link>
-          <h1 className="mt-8 font-display text-3xl font-medium tracking-[-0.025em]">
-            Verify email
+          <h1 className="mt-7 font-display text-5xl uppercase leading-none text-chrome">
+            VERIFY EMAIL
           </h1>
         </div>
-        <Suspense fallback={<div className="h-52 animate-pulse border border-white/10 bg-[#111114]" />}>
+        <Suspense fallback={<div className="h-52 animate-pulse border border-white/10 bg-[#0A0A12]" />}>
           <VerifyEmailInner />
         </Suspense>
       </div>

@@ -8,84 +8,82 @@ import { EditorialReveal, HairlineRule } from "@/components/editorial/MotionPrim
 const STAGES = [
   {
     step: "01",
-    title: "Validated Ingestion & Hashing",
+    accent: "text-[#FF1F8F]",
+    title: "Secure Ingestion",
     detail:
-      "Uploaded assets (JPG, PNG, WEBP, MP4, MOV, MP3, WAV, PDF, TXT) are verified against magic bytes, size limits, and optional ClamAV hooks before computing SHA-256 and SHA-512 fingerprints.",
+      "Upload images, videos, audio clips, PDFs, or text. Files are validated and cryptographically fingerprinted without ever being executed.",
   },
   {
     step: "02",
-    title: "Modality Signal Forensics",
+    accent: "text-[#2563FF]",
+    title: "Forensic Signal Analysis",
     detail:
-      "Files route automatically to deterministic and calibrated ML pipelines: ELA + 2D-FFT + Laplacian noise for images, keyframe & facial continuity for video, STFT + 13-band DCT cepstral scoring for audio, and stylometry + PDF revision audits for documents.",
+      "Each file routes automatically to specialized analysis pipelines that examine pixel residuals, temporal frames, acoustic spectra, or linguistic patterns.",
   },
   {
     step: "03",
-    title: "Cryptographic Provenance (C2PA)",
+    accent: "text-[#8B5CF6]",
+    title: "Provenance Verification",
     detail:
-      "PROOFAI validates embedded C2PA X.509 manifests via c2pa-python alongside binary JUMBF/APP11/caBX container scans, XMP edit history, and IPTC DigitalSourceType assertions.",
+      "Inspect cryptographic C2PA Content Credentials, creator lineage, and editing history—never treating missing credentials as proof of forgery.",
   },
   {
     step: "04",
-    title: "Contextual Claim Verification",
+    accent: "text-[#B8FF00]",
+    title: "Evidence-Backed Dossier",
     detail:
-      "Factual claims extracted from text and PDFs are queried against public Wikipedia MediaWiki and Crossref Scholarly APIs plus optional Fact-Check connectors—never assuming unverified claims are false.",
-  },
-  {
-    step: "05",
-    title: "Unified Evidence Engine & Signed Export",
-    detail:
-      "Detection, metadata, provenance, and contextual pillars remain strictly separated rather than blindly averaged, producing auditable SHA-256 PDF & JSON dossiers with direct Gmail delivery.",
+      "Receive a structured verdict separating detection, metadata, provenance, and context—ready to export as a hashed PDF or share via Gmail.",
   },
 ];
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA]">
-      <Navbar theme="dark" />
+    <div className="min-h-screen bg-[#050508] text-[#F4F4F8]">
+      <Navbar />
 
-      <main className="mx-auto max-w-[1360px] px-6 py-20 sm:px-10 md:py-28">
+      <main className="mx-auto max-w-[1400px] px-5 pb-24 pt-28 sm:px-8 md:pt-36">
         <div className="max-w-3xl">
-          <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#71717A]">
-            Investigation Pipeline
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#2563FF]">
+            WORKFLOW
           </div>
-          <h1 className="mt-4 font-display text-4xl font-medium leading-[1.02] tracking-[-0.03em] sm:text-6xl">
-            Five auditable stages from ingestion to dossier.
+          <h1 className="mt-4 font-display text-5xl uppercase leading-[0.9] text-chrome sm:text-7xl">
+            FROM UPLOAD TO
+            <br />
+            VERIFIED EVIDENCE.
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A1A1AA]">
-            Every module records its exact model version, runtime duration, structured observations,
-            and epistemic limitations.
-          </p>
         </div>
 
-        <HairlineRule className="my-16" />
+        <HairlineRule className="my-14" />
 
-        <div className="divide-y divide-white/[0.08]">
+        <div className="divide-y divide-white/[0.1]">
           {STAGES.map((s, idx) => (
             <EditorialReveal
               key={s.step}
               delay={idx * 0.05}
-              className="grid grid-cols-1 gap-6 py-10 md:grid-cols-12"
+              className="grid grid-cols-1 gap-6 py-10 md:grid-cols-12 md:items-baseline"
             >
-              <div className="font-mono text-xs text-[#71717A] md:col-span-2">{s.step}</div>
+              <div className={`font-display text-5xl md:col-span-2 ${s.accent}`}>{s.step}</div>
               <div className="md:col-span-4">
-                <h2 className="font-display text-xl font-medium text-[#FAFAFA]">{s.title}</h2>
+                <h2 className="font-syne text-2xl font-extrabold uppercase text-white">
+                  {s.title}
+                </h2>
               </div>
-              <div className="text-sm leading-relaxed text-[#A1A1AA] md:col-span-6">{s.detail}</div>
+              <div className="text-sm leading-relaxed text-[#B4B9CC] md:col-span-6">{s.detail}</div>
             </EditorialReveal>
           ))}
         </div>
 
-        <div className="mt-16 flex justify-start">
+        <div className="mt-14">
           <Link
             href="/dashboard/new"
-            className="inline-flex items-center gap-2 border border-[#FAFAFA] bg-[#FAFAFA] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#09090B] transition-colors hover:bg-transparent hover:text-[#FAFAFA]"
+            className="chrome-btn inline-flex items-center gap-2 px-7 py-4 font-mono text-xs font-bold uppercase tracking-[0.18em]"
           >
-            Run an Investigation <ArrowRight className="h-3.5 w-3.5" />
+            Start Investigation <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </main>
 
-      <Footer theme="dark" />
+      <Footer />
     </div>
   );
 }
