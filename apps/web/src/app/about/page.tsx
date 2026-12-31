@@ -80,6 +80,7 @@ export default function AboutPortfolioPage() {
               <a href="#education" className="hover:text-[#2563FF]">03 Education</a>
               <a href="#skills" className="hover:text-[#8B5CF6]">04 Skills</a>
               <a href="#projects" className="hover:text-[#B8FF00]">05 Projects</a>
+              <a href="#experience" className="hover:text-[#FF1F8F]">06 Experience</a>
               <a href="#contact" className="hover:text-white">07 Contact</a>
             </div>
           </div>
