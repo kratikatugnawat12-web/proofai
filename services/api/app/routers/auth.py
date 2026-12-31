@@ -38,6 +38,12 @@ from app.security.tokens import (
     generate_refresh_token,
     hash_refresh_token,
 )
+from app.services.email import get_email_configuration_status, send_email
+from app.services.email_templates import (
+    render_password_reset_email,
+    render_test_email,
+    render_verification_email,
+)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -132,6 +138,10 @@ class UpdateProfileRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=10, max_length=128)
+
+
+class TestEmailRequest(BaseModel):
+    recipient_email: EmailStr | None = None
 
 
 async def _serialize_me(db: AsyncSession, ctx: AuthContext) -> dict[str, Any]:
@@ -271,9 +281,31 @@ async def register(
     await db.commit()
     _set_auth_cookies(response, access_token, refresh_raw)
 
+    # Dispatch professional Welcome & Email Verification email via configured Gmail/SMTP transport
+    verify_url = f"{settings.public_web_url}/auth/verify-email?token={verify_raw}"
+    subj, plain_body, html_body = render_verification_email(
+        full_name=user.full_name,
+        organization_name=org.name,
+        verify_url=verify_url,
+        token=verify_raw,
+        expires_hours=24,
+    )
+    delivery = await send_email(
+        to_email=user.email,
+        subject=subj,
+        plain_body=plain_body,
+        html_body=html_body,
+    )
+
     ctx = AuthContext(user=user, organization=org, workspace=workspace, role=membership.role)
     me_data = await _serialize_me(db, ctx)
-    out: dict[str, Any] = {**me_data, "access_token": access_token, "token_type": "bearer"}
+    out: dict[str, Any] = {
+        **me_data,
+        "access_token": access_token,
+        "token_type": "bearer",
+        "verification_email_sent": delivery.delivered,
+        "email_delivery_status": delivery.status,
+    }
     if not settings.is_production:
         out["dev_email_verification_token"] = verify_raw
     return out
@@ -527,6 +559,7 @@ async def forgot_password(
     email_norm = payload.email.strip().lower()
     user = (await db.execute(select(User).where(User.email == email_norm))).scalar_one_or_none()
     dev_token = None
+    settings = get_settings()
     if user and user.is_active:
         raw, token_row = _issue_auth_token(user.id, "password_reset", ttl_hours=2)
         db.add(token_row)
@@ -539,11 +572,33 @@ async def forgot_password(
             request=request,
         )
         await db.commit()
-        if not get_settings().is_production:
+
+        reset_url = f"{settings.public_web_url}/auth/reset-password?token={raw}"
+        subj, plain_body, html_body = render_password_reset_email(
+            full_name=user.full_name,
+            reset_url=reset_url,
+            token=raw,
+            expires_hours=2,
+            ip_address=request.client.host if request.client else None,
+        )
+        await send_email(
+            to_email=user.email,
+            subject=subj,
+            plain_body=plain_body,
+            html_body=html_body,
+        )
+
+        if not settings.is_production:
             dev_token = raw
 
+    email_cfg = get_email_configuration_status()
     resp: dict[str, Any] = {
-        "message": "If an account exists for that email, a password reset link has been generated."
+        "message": (
+            "If an account exists for that email, password reset instructions have been sent to your inbox."
+            if email_cfg["configured"]
+            else "If an account exists for that email, a password reset link has been generated."
+        ),
+        "email_configured": email_cfg["configured"],
     }
     if dev_token:
         resp["dev_reset_token"] = dev_token
@@ -639,18 +694,113 @@ async def verify_email(
 
 @router.post("/resend-verification")
 async def resend_verification(
+    request: Request,
     ctx: AuthContext = Depends(get_auth_context),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     if ctx.user.email_verified:
-        return {"status": "already_verified"}
+        return {"status": "already_verified", "delivered": False}
     raw, token_row = _issue_auth_token(ctx.user.id, "email_verification", ttl_hours=24)
     db.add(token_row)
     await db.commit()
-    resp: dict[str, Any] = {"status": "verification_issued"}
-    if not get_settings().is_production:
+
+    settings = get_settings()
+    verify_url = f"{settings.public_web_url}/auth/verify-email?token={raw}"
+    subj, plain_body, html_body = render_verification_email(
+        full_name=ctx.user.full_name,
+        organization_name=ctx.organization.name,
+        verify_url=verify_url,
+        token=raw,
+        expires_hours=24,
+    )
+    delivery = await send_email(
+        to_email=ctx.user.email,
+        subject=subj,
+        plain_body=plain_body,
+        html_body=html_body,
+    )
+    await record_audit_log(
+        db,
+        action="email.verification_dispatched",
+        resource_type="user",
+        resource_id=str(ctx.user.id),
+        organization_id=ctx.organization.id,
+        actor_user_id=ctx.user.id,
+        request=request,
+        metadata={"delivered": delivery.delivered, "status": delivery.status, "provider": delivery.provider},
+    )
+    await db.commit()
+
+    resp: dict[str, Any] = {
+        "status": "verification_sent" if delivery.delivered else "verification_issued",
+        "delivered": delivery.delivered,
+        "delivery_status": delivery.status,
+        "provider": delivery.provider,
+        "detail": delivery.detail,
+    }
+    if not settings.is_production:
         resp["dev_email_verification_token"] = raw
     return resp
+
+
+@router.get("/email/status")
+async def email_transport_status(
+    ctx: AuthContext = Depends(get_auth_context),
+) -> dict[str, Any]:
+    """Return safe, non-secret status of Gmail / SMTP transactional email delivery."""
+    _ = ctx
+    return get_email_configuration_status()
+
+
+@router.post("/email/test")
+async def send_test_delivery(
+    payload: TestEmailRequest,
+    request: Request,
+    ctx: AuthContext = Depends(get_auth_context),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Send a real professional test email to verify Gmail SMTP credentials and inbox delivery."""
+    settings = get_settings()
+    cfg = get_email_configuration_status()
+    recipient = str(payload.recipient_email or ctx.user.email).strip()
+
+    subj, plain_body, html_body = render_test_email(
+        full_name=ctx.user.full_name,
+        organization_name=ctx.organization.name,
+        sender_address=str(cfg.get("from_address") or "unconfigured"),
+        provider_label=str(cfg.get("provider_label") or "Not Configured"),
+        web_url=settings.public_web_url,
+    )
+    delivery = await send_email(
+        to_email=recipient,
+        subject=subj,
+        plain_body=plain_body,
+        html_body=html_body,
+    )
+    await record_audit_log(
+        db,
+        action="email.test_delivery",
+        resource_type="user",
+        resource_id=str(ctx.user.id),
+        organization_id=ctx.organization.id,
+        actor_user_id=ctx.user.id,
+        request=request,
+        metadata={
+            "recipient": recipient,
+            "delivered": delivery.delivered,
+            "status": delivery.status,
+            "provider": delivery.provider,
+        },
+    )
+    await db.commit()
+    return {
+        "delivered": delivery.delivered,
+        "provider": delivery.provider,
+        "status": delivery.status,
+        "recipient": delivery.recipient,
+        "detail": delivery.detail,
+        "message_id": delivery.message_id,
+    }
 
 
 @router.get("/sessions")

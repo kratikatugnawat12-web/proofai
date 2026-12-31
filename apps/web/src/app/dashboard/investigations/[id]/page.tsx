@@ -16,9 +16,12 @@ import {
   Layers,
   Link2,
   Loader2,
+  Mail,
   Plus,
+  Send,
   Shield,
   Trash2,
+  X,
 } from "lucide-react";
 import {
   CartesianGrid,
@@ -36,10 +39,12 @@ import {
   formatBytes,
   InvestigationDetail,
 } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 
 export default function InvestigationDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const { session } = useAuth();
   const id = String(params.id || "");
 
   const [data, setData] = useState<InvestigationDetail | null>(null);
@@ -50,6 +55,14 @@ export default function InvestigationDetailPage() {
   >("detection");
 
   const [exporting, setExporting] = useState<"pdf" | "json" | null>(null);
+  const [showEmailDrawer, setShowEmailDrawer] = useState(false);
+  const [recipientEmail, setRecipientEmail] = useState("");
+  const [analystNote, setAnalystNote] = useState("");
+  const [sendingEmailReport, setSendingEmailReport] = useState(false);
+  const [emailReportFeedback, setEmailReportFeedback] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
   const [activeClaimForSource, setActiveClaimForSource] = useState<string | null>(null);
   const [sourceTitle, setSourceTitle] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
@@ -71,6 +84,46 @@ export default function InvestigationDetailPage() {
   useEffect(() => {
     void loadDetail();
   }, [loadDetail]);
+
+  useEffect(() => {
+    if (session?.user.email && !recipientEmail) {
+      setRecipientEmail(session.user.email);
+    }
+  }, [session?.user.email, recipientEmail]);
+
+  async function handleSendEmailReport(e: React.FormEvent) {
+    e.preventDefault();
+    setSendingEmailReport(true);
+    setEmailReportFeedback(null);
+    try {
+      const res = await apiFetch<{
+        delivered: boolean;
+        recipient: string;
+        filename: string;
+        report_sha256: string;
+        provider: string;
+      }>(`/investigations/${id}/email-report`, {
+        method: "POST",
+        body: JSON.stringify({
+          recipient_email: recipientEmail.trim(),
+          analyst_note: analystNote.trim() || undefined,
+        }),
+      });
+      await loadDetail();
+      setEmailReportFeedback({
+        ok: true,
+        text: `Forensic PDF (${res.filename}) sent to ${res.recipient} via ${res.provider}. SHA-256: ${res.report_sha256.slice(0, 16)}...`,
+      });
+      setAnalystNote("");
+    } catch (err) {
+      setEmailReportFeedback({
+        ok: false,
+        text: err instanceof ApiError ? err.message : "Could not send forensic report email.",
+      });
+    } finally {
+      setSendingEmailReport(false);
+    }
+  }
 
   async function handleExport(format: "pdf" | "json") {
     setExporting(format);
@@ -196,6 +249,17 @@ export default function InvestigationDetailPage() {
           </button>
           <button
             type="button"
+            onClick={() => {
+              setShowEmailDrawer((v) => !v);
+              setEmailReportFeedback(null);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#7C6BFF]/45 bg-[#7C6BFF]/15 px-3.5 py-2 text-xs font-medium text-[#E2DCFF] hover:bg-[#7C6BFF]/30"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            Email PDF Report
+          </button>
+          <button
+            type="button"
             disabled={exporting !== null}
             onClick={() => void handleExport("json")}
             className="inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0D1017] px-3.5 py-2 text-xs font-medium text-white hover:bg-white/[0.05] disabled:opacity-50"
@@ -216,6 +280,98 @@ export default function InvestigationDetailPage() {
           </button>
         </div>
       </div>
+
+      {showEmailDrawer && (
+        <form
+          onSubmit={handleSendEmailReport}
+          className="surface-panel space-y-4 rounded-xl border border-[#7C6BFF]/35 p-5"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4BAFF]">
+                <Mail className="h-3.5 w-3.5 text-[#7C6BFF]" /> Dispatch Forensic Dossier via Gmail
+              </div>
+              <p className="mt-1 text-xs text-[#98A2B3]">
+                Sends a professionally formatted HTML evidence briefing with the SHA-256 hashed PDF report attached.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowEmailDrawer(false)}
+              className="rounded p-1 text-[#98A2B3] hover:bg-white/[0.06] hover:text-white"
+              aria-label="Close email report panel"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {emailReportFeedback && (
+            <div
+              className={`flex items-start gap-2 rounded-lg border p-3 text-xs ${
+                emailReportFeedback.ok
+                  ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-200"
+                  : "border-red-500/35 bg-red-500/10 text-red-200"
+              }`}
+            >
+              {emailReportFeedback.ok ? (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              ) : (
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+              )}
+              <span>{emailReportFeedback.text}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-[#CBD5E1]">Recipient Email</label>
+              <input
+                type="email"
+                required
+                value={recipientEmail}
+                onChange={(e) => setRecipientEmail(e.target.value)}
+                placeholder="editor@newsroom.org"
+                className="mt-1.5 w-full rounded-md border border-white/10 bg-[#080B10] px-3 py-2 text-sm text-white focus:border-[#7C6BFF] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#CBD5E1]">
+                Analyst Note <span className="text-[#667085]">(optional)</span>
+              </label>
+              <input
+                type="text"
+                maxLength={1000}
+                value={analystNote}
+                onChange={(e) => setAnalystNote(e.target.value)}
+                placeholder="Context or review priority for recipient..."
+                className="mt-1.5 w-full rounded-md border border-white/10 bg-[#080B10] px-3 py-2 text-sm text-white focus:border-[#7C6BFF] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowEmailDrawer(false)}
+              className="rounded-md border border-white/10 px-3.5 py-2 text-xs text-[#98A2B3] hover:text-white"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={sendingEmailReport}
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#7C6BFF] px-4 py-2 text-xs font-medium text-white hover:bg-[#6B58F5] disabled:opacity-50"
+            >
+              {sendingEmailReport ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
+              Send PDF Dossier
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Unified Evidence Assessment Banner */}
       <div className="surface-panel rounded-xl p-6">

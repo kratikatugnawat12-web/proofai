@@ -19,7 +19,7 @@ from fastapi import (
     UploadFile,
     status,
 )
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import asc, desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -40,6 +40,8 @@ from app.models import (
     UsageRecord,
 )
 from app.security.deps import AuthContext, get_auth_context, record_audit_log
+from app.services.email import EmailAttachment, get_email_configuration_status, send_email
+from app.services.email_templates import render_investigation_report_email
 from app.services.file_validation import validate_uploaded_file
 from app.services.pipeline_runner import execute_investigation_pipeline
 from app.services.reporting import (
@@ -835,6 +837,183 @@ async def generate_report(
         "sha256_hash": rep.sha256_hash,
         "created_at": rep.created_at.isoformat(),
         "download_url": f"/api/v1/reports/{rep.id}/download",
+    }
+
+
+class EmailReportRequest(BaseModel):
+    recipient_email: EmailStr
+    analyst_note: str | None = Field(default=None, max_length=1000)
+
+
+@router.post("/investigations/{investigation_id}/email-report")
+async def email_investigation_report(
+    investigation_id: uuid.UUID,
+    payload: EmailReportRequest,
+    request: Request,
+    ctx: AuthContext = Depends(get_auth_context),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Generate/attach the SHA-256 hashed forensic PDF dossier and email it professionally via Gmail/SMTP."""
+    inv = await _load_owned_investigation(db, investigation_id, ctx.organization.id)
+    email_cfg = get_email_configuration_status()
+    if not email_cfg["configured"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "Gmail/SMTP delivery is not configured yet. Set SMTP_USERNAME (your Gmail address) and "
+                "SMTP_PASSWORD (16-character Google App Password) in your backend environment variables."
+            ),
+        )
+
+    results = (
+        await db.execute(select(AnalysisResult).where(AnalysisResult.investigation_id == inv.id))
+    ).scalars().all()
+    ev_items = (
+        await db.execute(select(EvidenceItem).where(EvidenceItem.investigation_id == inv.id))
+    ).scalars().all()
+    prov = (
+        await db.execute(select(ProvenanceRecord).where(ProvenanceRecord.investigation_id == inv.id))
+    ).scalars().first()
+    claims = (
+        await db.execute(
+            select(ExtractedClaim)
+            .options(selectinload(ExtractedClaim.sources))
+            .where(ExtractedClaim.investigation_id == inv.id)
+        )
+    ).scalars().all()
+
+    storage = get_storage()
+    latest_pdf = (
+        await db.execute(
+            select(Report)
+            .where(Report.investigation_id == inv.id, Report.format == "pdf")
+            .order_by(Report.created_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+
+    pdf_blob: bytes | None = None
+    rep = latest_pdf
+    if rep is not None:
+        try:
+            pdf_blob = storage.get_bytes(rep.storage_key)
+        except FileNotFoundError:
+            pdf_blob = None
+
+    if pdf_blob is None or rep is None:
+        snapshot = build_report_snapshot(
+            investigation=inv,
+            uploaded_file=inv.files[0] if inv.files else None,
+            analysis_results=list(results),
+            evidence_items=list(ev_items),
+            provenance_record=prov,
+            claims=list(claims),
+        )
+        pdf_blob, sha256_hex = render_forensic_pdf(snapshot)
+        existing_count = (
+            await db.execute(select(func.count(Report.id)).where(Report.investigation_id == inv.id))
+        ).scalar() or 0
+        report_id = uuid.uuid4()
+        storage_key = f"reports/{inv.organization_id}/{inv.id}/{report_id}.pdf"
+        storage.put_bytes(storage_key, pdf_blob, content_type="application/pdf")
+        rep = Report(
+            id=report_id,
+            organization_id=ctx.organization.id,
+            investigation_id=inv.id,
+            generated_by_user_id=ctx.user.id,
+            report_version=int(existing_count) + 1,
+            format="pdf",
+            storage_key=storage_key,
+            sha256_hash=sha256_hex,
+            snapshot_json=snapshot,
+        )
+        db.add(rep)
+        await db.flush()
+
+    ev_summary = inv.evidence_summary_json or {}
+    overall_label = str(ev_summary.get("assessment_label") or (inv.overall_assessment or "Authenticity Unverified").replace("_", " ").title())
+    assessment_tone = str(ev_summary.get("assessment_tone") or "neutral")
+    confidence_band = str(ev_summary.get("confidence_band") or "low")
+    key_findings = [
+        f"{ev.title} ({ev.metric_value})" if ev.metric_value else ev.title
+        for ev in ev_items[:6]
+    ]
+    if not key_findings and isinstance(ev_summary.get("reasoning"), list):
+        key_findings = [str(r) for r in ev_summary["reasoning"][:6]]
+
+    uploaded = inv.files[0] if inv.files else None
+    settings = get_settings()
+    investigation_url = f"{settings.public_web_url}/dashboard/investigations/{inv.id}"
+    attachment_name = f"PROOFAI-{inv.reference_code}-v{rep.report_version}.pdf"
+
+    subj, plain_body, html_body = render_investigation_report_email(
+        sender_name=ctx.user.full_name,
+        organization_name=ctx.organization.name,
+        reference_code=inv.reference_code,
+        title=inv.title,
+        modality=inv.input_modality,
+        overall_label=overall_label,
+        assessment_tone=assessment_tone,
+        confidence_band=confidence_band,
+        filename=uploaded.original_filename if uploaded else None,
+        file_sha256=uploaded.sha256_hash if uploaded else None,
+        provenance_status=prov.verification_status if prov else "no_credentials_found",
+        summary_note=inv.summary_verdict_note or "See attached forensic dossier for detailed findings and limitations.",
+        key_findings=key_findings,
+        report_sha256=rep.sha256_hash,
+        investigation_url=investigation_url,
+        analyst_note=(payload.analyst_note or "").strip() or None,
+    )
+
+    delivery = await send_email(
+        to_email=str(payload.recipient_email),
+        subject=subj,
+        plain_body=plain_body,
+        html_body=html_body,
+        attachments=[
+            EmailAttachment(
+                filename=attachment_name,
+                content=pdf_blob,
+                mime_type="application/pdf",
+            )
+        ],
+    )
+
+    await record_audit_log(
+        db,
+        action="report.emailed",
+        resource_type="report",
+        resource_id=str(rep.id),
+        organization_id=ctx.organization.id,
+        actor_user_id=ctx.user.id,
+        request=request,
+        metadata={
+            "investigation_id": str(inv.id),
+            "recipient": str(payload.recipient_email),
+            "delivered": delivery.delivered,
+            "status": delivery.status,
+            "provider": delivery.provider,
+            "report_sha256": rep.sha256_hash,
+        },
+    )
+    await db.commit()
+
+    if not delivery.delivered and delivery.status != "test_skipped":
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=delivery.detail or "Failed to deliver email via configured mail transport.",
+        )
+
+    return {
+        "status": delivery.status,
+        "delivered": delivery.delivered,
+        "provider": delivery.provider,
+        "recipient": delivery.recipient,
+        "report_id": str(rep.id),
+        "report_sha256": rep.sha256_hash,
+        "filename": attachment_name,
+        "detail": delivery.detail,
+        "message_id": delivery.message_id,
     }
 
 

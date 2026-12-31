@@ -120,3 +120,102 @@ def test_database_storage_backend_roundtrip(tmp_path, monkeypatch):
     assert backend.get_bytes(key) == b"\x89PNG\r\n\x1a\ntest"
     backend.delete_object(key)
     assert backend.exists(key) is False
+
+
+def test_gmail_mime_builder_templates_and_app_password_normalization(monkeypatch):
+    import asyncio
+
+    from app.config import get_settings
+    from app.services import email as email_mod
+    from app.services.email_templates import (
+        render_investigation_report_email,
+        render_password_reset_email,
+        render_verification_email,
+    )
+
+    assert email_mod._normalized_smtp_password("abcd efgh ijkl mnop") == "abcdefghijklmnop"
+
+    # Verify HTML escaping & clean template generation
+    subj, plain, html_body = render_verification_email(
+        full_name="Elena <script>alert(1)</script>",
+        organization_name="Vance Lab",
+        verify_url="https://proofai-web.onrender.com/auth/verify-email?token=tok123",
+        token="tok123",
+    )
+    assert "Verify your PROOFAI" in subj
+    assert "<script>" not in html_body
+    assert "&lt;script&gt;" in html_body
+    assert "https://proofai-web.onrender.com/auth/verify-email?token=tok123" in plain
+
+    r_subj, r_plain, r_html = render_password_reset_email(
+        full_name="Elena",
+        reset_url="https://proofai-web.onrender.com/auth/reset-password?token=rst456",
+        token="rst456",
+        ip_address="203.0.113.10",
+    )
+    assert "Password Reset" in r_subj
+    assert "203.0.113.10" in r_html and "203.0.113.10" in r_plain
+
+    rep_subj, rep_plain, rep_html = render_investigation_report_email(
+        sender_name="Elena Vance",
+        organization_name="Vance Forensics",
+        reference_code="PRF-2026-ABC123",
+        title="Press Photo Audit",
+        modality="image",
+        overall_label="Authenticity Unverified",
+        assessment_tone="neutral",
+        confidence_band="low",
+        filename="photo.jpg",
+        file_sha256="a" * 64,
+        provenance_status="no_credentials_found",
+        summary_note="No C2PA credentials detected.",
+        key_findings=["ELA Q=90 completed (mean 4.2)"],
+        report_sha256="b" * 64,
+        investigation_url="https://proofai-web.onrender.com/dashboard/investigations/123",
+        analyst_note="Please review before 5pm.",
+    )
+    assert "PRF-2026-ABC123" in rep_subj
+    assert "Please review before 5pm." in rep_html
+    assert "Please review before 5pm." in rep_plain
+
+    # Verify multipart MIME message + PDF attachment + mocked Gmail SMTP transport
+    captured: list[dict] = []
+
+    def _fake_smtp_send(**kwargs):
+        captured.append(kwargs)
+
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("SMTP_HOST", "smtp.gmail.com")
+    monkeypatch.setenv("SMTP_PORT", "587")
+    monkeypatch.setenv("SMTP_USERNAME", "proofai.sender@gmail.com")
+    monkeypatch.setenv("SMTP_PASSWORD", "abcd efgh ijkl mnop")
+    get_settings.cache_clear()
+    monkeypatch.setattr(email_mod, "_send_via_smtp_sync", _fake_smtp_send)
+
+    cfg = email_mod.get_email_configuration_status()
+    assert cfg["configured"] is True
+    assert cfg["provider"] == "gmail_smtp"
+
+    result = asyncio.run(
+        email_mod.send_email(
+            to_email="recipient@gmail.com",
+            subject=rep_subj,
+            plain_body=rep_plain,
+            html_body=rep_html,
+            attachments=[
+                email_mod.EmailAttachment(
+                    filename="PROOFAI-PRF-2026-ABC123-v1.pdf",
+                    content=b"%PDF-1.4\n%fake-pdf-payload",
+                    mime_type="application/pdf",
+                )
+            ],
+        )
+    )
+    assert result.delivered is True
+    assert result.provider == "gmail_smtp"
+    assert len(captured) == 1
+    assert captured[0]["password"] == "abcdefghijklmnop"
+    mime_str = captured[0]["msg"].as_string()
+    assert "PROOFAI-PRF-2026-ABC123-v1.pdf" in mime_str
+    assert "Content-Type: application/pdf" in mime_str
+    get_settings.cache_clear()

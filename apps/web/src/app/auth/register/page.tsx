@@ -19,6 +19,7 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [devVerifyToken, setDevVerifyToken] = useState<string | null>(null);
+  const [verificationSent, setVerificationSent] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,6 +38,9 @@ export default function RegisterPage() {
       setSession(res);
       if (res.dev_email_verification_token) {
         setDevVerifyToken(res.dev_email_verification_token);
+        setVerificationSent(Boolean(res.verification_email_sent));
+      } else if (res.verification_email_sent) {
+        setVerificationSent(true);
       } else {
         router.push("/dashboard");
       }
@@ -65,31 +69,36 @@ export default function RegisterPage() {
         </div>
 
         <div className="border-2 border-[#F1EEE8] bg-[#0D0D10] p-7 shadow-[8px_8px_0px_#B5FF00]">
-          {devVerifyToken ? (
+          {devVerifyToken || verificationSent ? (
             <div className="space-y-4">
               <div className="flex items-start gap-2.5 border-2 border-[#B5FF00] bg-[#B5FF00]/10 p-4 font-mono text-xs text-[#F1EEE8]">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B5FF00]" />
                 <div>
                   <div className="font-bold uppercase text-[#B5FF00]">Workspace Provisioned</div>
                   <p className="mt-1 font-sans text-[#D2CEC8]">
-                    Your account is active. Verify your email using the local token below or enter
-                    the forensic console immediately.
+                    {verificationSent
+                      ? `A verification email has been sent to ${email}. Check your inbox to verify your account, or enter the forensic console now.`
+                      : "Your account is active. Verify your email using the local token below or enter the forensic console immediately."}
                   </p>
                 </div>
               </div>
-              <div className="border-2 border-white/15 bg-[#080808] p-3">
-                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFE600]">
-                  Local Verification Token
+              {devVerifyToken && (
+                <div className="border-2 border-white/15 bg-[#080808] p-3">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFE600]">
+                    Local Verification Token
+                  </div>
+                  <div className="mt-1 break-all font-mono text-xs text-[#F1EEE8]">{devVerifyToken}</div>
                 </div>
-                <div className="mt-1 break-all font-mono text-xs text-[#F1EEE8]">{devVerifyToken}</div>
-              </div>
+              )}
               <div className="flex flex-col gap-2.5">
-                <Link
-                  href={`/auth/verify-email?token=${encodeURIComponent(devVerifyToken)}`}
-                  className="border-2 border-[#B5FF00] bg-[#B5FF00]/15 px-4 py-2.5 text-center font-mono text-xs font-bold uppercase text-[#B5FF00] hover:bg-[#B5FF00] hover:text-[#080808]"
-                >
-                  Verify Email Address Now
-                </Link>
+                {devVerifyToken && (
+                  <Link
+                    href={`/auth/verify-email?token=${encodeURIComponent(devVerifyToken)}`}
+                    className="border-2 border-[#B5FF00] bg-[#B5FF00]/15 px-4 py-2.5 text-center font-mono text-xs font-bold uppercase text-[#B5FF00] hover:bg-[#B5FF00] hover:text-[#080808]"
+                  >
+                    Verify Email Address Now
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={() => router.push("/dashboard")}

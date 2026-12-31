@@ -232,7 +232,23 @@ async def test_full_end_to_end_platform_flow(client: AsyncClient):
     assert dash1.status_code == 200
     assert dash1.json()["metrics"]["total_investigations"] == 3
 
-    # 9. Admin overview & Billing honest unconfigured checkout check
+    # 9. Email transport status, test delivery, & unconfigured PDF email check
+    email_st = await client.get("/api/v1/auth/email/status", headers=headers)
+    assert email_st.status_code == 200
+    assert "configured" in email_st.json()
+
+    email_test = await client.post("/api/v1/auth/email/test", headers=headers, json={})
+    assert email_test.status_code == 200
+    assert email_test.json()["status"] in ("unconfigured", "test_skipped")
+
+    unconf_email_rep = await client.post(
+        f"/api/v1/investigations/{img_inv_id}/email-report",
+        headers=headers,
+        json={"recipient_email": "editor@example.com", "analyst_note": "Urgent review"},
+    )
+    assert unconf_email_rep.status_code == 503
+
+    # 10. Admin overview & Billing honest unconfigured checkout check
     admin_resp = await client.get("/api/v1/admin/overview", headers=headers)
     assert admin_resp.status_code == 200
     assert admin_resp.json()["stats"]["active_investigations"] == 3

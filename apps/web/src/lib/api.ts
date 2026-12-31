@@ -38,6 +38,20 @@ export interface AuthMeResponse {
   };
   access_token?: string;
   dev_email_verification_token?: string;
+  verification_email_sent?: boolean;
+  email_delivery_status?: string;
+}
+
+export interface EmailTransportStatus {
+  configured: boolean;
+  provider: string;
+  provider_label: string;
+  smtp_host: string;
+  smtp_port: number;
+  from_name: string;
+  from_address: string | null;
+  reply_to: string | null;
+  setup_hint: string | null;
 }
 
 export interface PlanTier {

@@ -92,6 +92,18 @@ class Settings(BaseSettings):
     stripe_price_business: str = ""
     stripe_price_enterprise: str = ""
 
+    # Transactional Email (Gmail SMTP App Password / Custom SMTP / optional Resend)
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_use_tls: bool = True
+    smtp_use_ssl: bool = False
+    smtp_username: str = ""
+    smtp_password: str = ""
+    email_from_name: str = "PROOFAI Forensics"
+    email_from_address: str = ""
+    email_reply_to: str = ""
+    resend_api_key: str = ""
+
     @field_validator("jwt_secret")
     @classmethod
     def validate_jwt_secret(cls, value: str) -> str:
@@ -121,6 +133,11 @@ class Settings(BaseSettings):
                 if cleaned and cleaned not in origins:
                     origins.append(cleaned)
         return origins
+
+    @property
+    def public_web_url(self) -> str:
+        origins = self.allowed_origins
+        return origins[0] if origins else "http://localhost:3000"
 
     @property
     def is_production(self) -> bool:

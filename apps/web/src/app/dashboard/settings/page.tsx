@@ -3,15 +3,18 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   CheckCircle2,
   KeyRound,
   Loader2,
+  Mail,
+  Send,
   Shield,
   Trash2,
   User as UserIcon,
   Users,
 } from "lucide-react";
-import { apiFetch, ApiError, formatBytes } from "@/lib/api";
+import { apiFetch, ApiError, EmailTransportStatus, formatBytes } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
 interface SessionItem {
@@ -72,6 +75,15 @@ export default function SettingsPage() {
   const [newPw, setNewPw] = useState("");
   const [pwMsg, setPwMsg] = useState<string | null>(null);
   const [devVerifyToken, setDevVerifyToken] = useState<string | null>(null);
+  const [verifyMsg, setVerifyMsg] = useState<string | null>(null);
+  const [sendingVerify, setSendingVerify] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<EmailTransportStatus | null>(null);
+  const [testRecipient, setTestRecipient] = useState(session?.user.email || "");
+  const [sendingTestEmail, setSendingTestEmail] = useState(false);
+  const [testEmailResult, setTestEmailResult] = useState<{
+    delivered: boolean;
+    message: string;
+  } | null>(null);
   const [sessions, setSessions] = useState<SessionItem[]>([]);
 
   // Admin state
@@ -82,6 +94,17 @@ export default function SettingsPage() {
   const isAdmin = session?.organization.role === "owner" || session?.organization.role === "admin";
 
   useEffect(() => {
+    if (session?.user.email && !testRecipient) {
+      setTestRecipient(session.user.email);
+    }
+  }, [session?.user.email, testRecipient]);
+
+  useEffect(() => {
+    if (tab === "profile") {
+      apiFetch<EmailTransportStatus>("/auth/email/status")
+        .then(setEmailStatus)
+        .catch(() => {});
+    }
     if (tab === "security") {
       apiFetch<SessionItem[]>("/auth/sessions").then(setSessions).catch(() => {});
     }
@@ -135,12 +158,61 @@ export default function SettingsPage() {
   }
 
   async function resendVerification() {
-    const res = await apiFetch<{ dev_email_verification_token?: string }>(
-      "/auth/resend-verification",
-      { method: "POST" }
-    );
-    if (res.dev_email_verification_token) {
-      setDevVerifyToken(res.dev_email_verification_token);
+    setSendingVerify(true);
+    setVerifyMsg(null);
+    try {
+      const res = await apiFetch<{
+        status: string;
+        delivered?: boolean;
+        detail?: string;
+        dev_email_verification_token?: string;
+      }>("/auth/resend-verification", { method: "POST" });
+      if (res.dev_email_verification_token) {
+        setDevVerifyToken(res.dev_email_verification_token);
+      }
+      if (res.delivered) {
+        setVerifyMsg(`Verification email sent to ${session?.user.email}. Check your inbox.`);
+      } else {
+        setVerifyMsg(
+          res.detail ||
+            "Verification token issued. Configure Gmail SMTP credentials to send emails automatically."
+        );
+      }
+    } catch (err) {
+      setVerifyMsg(err instanceof ApiError ? err.message : "Could not dispatch verification email.");
+    } finally {
+      setSendingVerify(false);
+    }
+  }
+
+  async function handleSendTestEmail(e: React.FormEvent) {
+    e.preventDefault();
+    setSendingTestEmail(true);
+    setTestEmailResult(null);
+    try {
+      const res = await apiFetch<{
+        delivered: boolean;
+        status: string;
+        provider: string;
+        recipient: string;
+        detail?: string;
+      }>("/auth/email/test", {
+        method: "POST",
+        body: JSON.stringify({ recipient_email: testRecipient.trim() || undefined }),
+      });
+      setTestEmailResult({
+        delivered: res.delivered,
+        message: res.delivered
+          ? `Test email delivered to ${res.recipient} via ${res.provider}. Check your Gmail inbox.`
+          : res.detail || `Email status: ${res.status}`,
+      });
+    } catch (err) {
+      setTestEmailResult({
+        delivered: false,
+        message: err instanceof ApiError ? err.message : "Test email request failed.",
+      });
+    } finally {
+      setSendingTestEmail(false);
     }
   }
 
@@ -219,13 +291,25 @@ export default function SettingsPage() {
             {!session?.user.email_verified && (
               <button
                 type="button"
+                disabled={sendingVerify}
                 onClick={() => void resendVerification()}
-                className="rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
+                className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
               >
-                Issue Verification Token
+                {sendingVerify ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Mail className="h-3.5 w-3.5" />
+                )}
+                Send Verification Email
               </button>
             )}
           </div>
+
+          {verifyMsg && (
+            <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-blue-200">
+              {verifyMsg}
+            </div>
+          )}
 
           {devVerifyToken && (
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
@@ -299,6 +383,108 @@ export default function SettingsPage() {
             </button>
           </div>
         </form>
+      )}
+
+      {tab === "profile" && (
+        <div className="surface-card space-y-4 rounded-xl p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.07] pb-4">
+            <div className="flex items-start gap-3">
+              <div className="rounded-lg border border-[#7C6BFF]/30 bg-[#7C6BFF]/10 p-2 text-[#C4BAFF]">
+                <Mail className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-white">
+                  Gmail &amp; Transactional Email Delivery
+                </h2>
+                <p className="mt-0.5 text-xs text-[#98A2B3]">
+                  Powers professional HTML account verification, password resets, and SHA-256 PDF forensic report delivery.
+                </p>
+              </div>
+            </div>
+            <span
+              className={`rounded border px-2.5 py-1 font-mono text-[10px] uppercase ${
+                emailStatus?.configured
+                  ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
+                  : "border-amber-500/35 bg-amber-500/10 text-amber-200"
+              }`}
+            >
+              {emailStatus?.configured ? emailStatus.provider_label : "SMTP Not Configured"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
+            <div className="rounded-lg border border-white/[0.07] bg-[#080B10] p-3">
+              <div className="font-mono text-[10px] uppercase text-[#667085]">Sender Identity</div>
+              <div className="mt-1 truncate font-mono text-[#E2E8F0]">
+                {emailStatus?.from_address || "Unconfigured"}
+              </div>
+            </div>
+            <div className="rounded-lg border border-white/[0.07] bg-[#080B10] p-3">
+              <div className="font-mono text-[10px] uppercase text-[#667085]">SMTP Relay</div>
+              <div className="mt-1 font-mono text-[#E2E8F0]">
+                {emailStatus ? `${emailStatus.smtp_host}:${emailStatus.smtp_port}` : "smtp.gmail.com:587"}
+              </div>
+            </div>
+            <div className="rounded-lg border border-white/[0.07] bg-[#080B10] p-3">
+              <div className="font-mono text-[10px] uppercase text-[#667085]">Display Name</div>
+              <div className="mt-1 font-mono text-[#E2E8F0]">
+                {emailStatus?.from_name || "PROOFAI Forensics"}
+              </div>
+            </div>
+          </div>
+
+          {emailStatus?.setup_hint && (
+            <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-100">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+              <span>{emailStatus.setup_hint}</span>
+            </div>
+          )}
+
+          {testEmailResult && (
+            <div
+              className={`flex items-start gap-2.5 rounded-lg border p-3 text-xs ${
+                testEmailResult.delivered
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+                  : "border-red-500/30 bg-red-500/10 text-red-200"
+              }`}
+            >
+              {testEmailResult.delivered ? (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              ) : (
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+              )}
+              <span>{testEmailResult.message}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSendTestEmail} className="flex flex-wrap items-end gap-3 pt-1">
+            <div className="min-w-[240px] flex-1">
+              <label className="block text-xs font-medium text-[#CBD5E1]">
+                Send Test Email To
+              </label>
+              <input
+                type="email"
+                required
+                value={testRecipient}
+                onChange={(e) => setTestRecipient(e.target.value)}
+                placeholder="you@gmail.com"
+                className="mt-1.5 w-full rounded-md border border-white/10 bg-[#080B10] px-3 py-2 text-sm text-white focus:border-[#7C6BFF] focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={sendingTestEmail}
+              className="inline-flex items-center gap-2 rounded-md border border-[#7C6BFF]/50 bg-[#7C6BFF]/15 px-4 py-2 text-xs font-medium text-white hover:bg-[#7C6BFF]/30 disabled:opacity-50"
+            >
+              {sendingTestEmail ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
+              Send Gmail Test
+            </button>
+          </form>
+        </div>
       )}
 
       {tab === "security" && (
