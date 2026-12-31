@@ -394,42 +394,42 @@ export function formatAssessmentMeta(assessment: string | null | undefined): {
     case "provenance_verified":
       return {
         label: "Provenance Verified",
-        className: "bg-[#B5FF00] text-[#080808] border-[#080808] font-bold",
+        className: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30 font-medium",
       };
     case "ai_generated_indicators":
       return {
         label: "AI-Generated Indicators",
-        className: "bg-[#FFE600] text-[#080808] border-[#080808] font-bold",
+        className: "bg-amber-500/10 text-amber-200 border-amber-500/30 font-medium",
       };
     case "potentially_manipulated":
       return {
         label: "Potentially Manipulated",
-        className: "bg-[#E51B32] text-[#F1EEE8] border-[#080808] font-bold",
+        className: "bg-red-500/10 text-red-300 border-red-500/30 font-medium",
       };
     case "potentially_misleading":
       return {
         label: "Potentially Misleading",
-        className: "bg-[#E51B32] text-[#F1EEE8] border-[#080808] font-bold",
+        className: "bg-red-500/10 text-red-300 border-red-500/30 font-medium",
       };
     case "contextually_disputed":
       return {
         label: "Contextually Disputed",
-        className: "bg-[#FF168C] text-[#080808] border-[#080808] font-bold",
+        className: "bg-amber-500/10 text-amber-200 border-amber-500/30 font-medium",
       };
     case "insufficient_evidence":
       return {
         label: "Insufficient Evidence",
-        className: "bg-[#F1EEE8] text-[#080808] border-[#080808] font-bold",
+        className: "bg-white/[0.05] text-[#D4D4D8] border-white/15 font-medium",
       };
     case "authenticity_unverified":
       return {
         label: "Authenticity Unverified",
-        className: "bg-[#142DFF] text-[#F1EEE8] border-[#080808] font-bold",
+        className: "bg-white/[0.05] text-[#A1A1AA] border-white/15 font-medium",
       };
     default:
       return {
         label: "Processing",
-        className: "bg-[#FF168C] text-[#080808] border-[#080808] font-bold",
+        className: "bg-blue-500/10 text-blue-300 border-blue-500/30 font-medium",
       };
   }
 }

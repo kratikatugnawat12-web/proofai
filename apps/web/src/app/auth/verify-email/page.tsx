@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, ShieldAlert } from "lucide-react";
 import { ProofLogo } from "@/components/brand/ProofLogo";
-import { TapeStrip } from "@/components/y2k/ZineGraphics";
 import { apiFetch, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
@@ -42,25 +41,27 @@ function VerifyEmailInner() {
   }, [tokenParam]);
 
   return (
-    <div className="border-2 border-[#F1EEE8] bg-[#0D0D10] p-7 shadow-[8px_8px_0px_#B5FF00]">
+    <div className="border border-white/[0.1] bg-[#111114] p-7">
       {status === "verifying" && (
         <div className="py-6 text-center">
-          <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#B5FF00]" />
-          <p className="mt-3 font-mono text-xs uppercase text-[#A8A5A2]">Verifying email token...</p>
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#FAFAFA]" />
+          <p className="mt-3 font-mono text-xs uppercase text-[#A1A1AA]">
+            Verifying email token...
+          </p>
         </div>
       )}
       {status === "verified" && (
         <div className="space-y-4 text-center">
-          <CheckCircle2 className="mx-auto h-9 w-9 text-[#B5FF00]" />
-          <h2 className="font-display text-2xl uppercase text-[#F1EEE8]">Email Verified</h2>
-          <p className="text-xs text-[#A8A5A2]">
-            Your analyst email address has been cryptographically confirmed.
+          <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
+          <h2 className="font-display text-2xl font-medium text-[#FAFAFA]">Email verified</h2>
+          <p className="text-xs text-[#A1A1AA]">
+            Your email address has been confirmed.
           </p>
           <Link
             href="/dashboard"
-            className="inline-block border-2 border-[#080808] bg-[#B5FF00] px-5 py-2.5 font-mono text-xs font-bold uppercase text-[#080808]"
+            className="inline-block border border-[#FAFAFA] bg-[#FAFAFA] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#09090B]"
           >
-            Enter Console &rarr;
+            Enter Console
           </Link>
         </div>
       )}
@@ -73,13 +74,13 @@ function VerifyEmailInner() {
           className="space-y-4"
         >
           {error && (
-            <div className="flex items-start gap-2 border-2 border-[#E51B32] bg-[#E51B32]/15 p-3 font-mono text-xs text-[#F1EEE8]">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#E51B32]" />
+            <div className="flex items-start gap-2 border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-200">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
               <span>{error}</span>
             </div>
           )}
           <div>
-            <label className="block font-mono text-[11px] font-bold uppercase text-[#FFE600]">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]">
               Verification Token
             </label>
             <input
@@ -88,12 +89,12 @@ function VerifyEmailInner() {
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder="Paste verification token"
-              className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-xs text-[#F1EEE8] focus:border-[#B5FF00] focus:outline-none"
+              className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 font-mono text-xs text-[#FAFAFA] focus:border-[#FAFAFA] focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="punk-shadow-pink w-full border-2 border-[#080808] bg-[#B5FF00] px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#080808]"
+            className="w-full border border-[#FAFAFA] bg-[#FAFAFA] px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#09090B] transition-colors hover:bg-transparent hover:text-[#FAFAFA]"
           >
             Verify Email
           </button>
@@ -105,17 +106,17 @@ function VerifyEmailInner() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="xerox-noise flex min-h-screen flex-col justify-center bg-[#080808] px-4 py-12">
+    <div className="flex min-h-screen flex-col justify-center bg-[#09090B] px-6 py-12 text-[#FAFAFA]">
       <div className="mx-auto w-full max-w-md">
-        <div className="mb-7 text-center">
+        <div className="mb-10">
           <Link href="/" className="inline-block">
-            <ProofLogo size="lg" />
+            <ProofLogo size="md" />
           </Link>
-          <div className="mt-4">
-            <TapeStrip label="EMAIL VERIFICATION" className="-rotate-1" />
-          </div>
+          <h1 className="mt-8 font-display text-3xl font-medium tracking-[-0.025em]">
+            Verify email
+          </h1>
         </div>
-        <Suspense fallback={<div className="h-52 animate-pulse border-2 border-white/15 bg-[#0D0D10]" />}>
+        <Suspense fallback={<div className="h-52 animate-pulse border border-white/10 bg-[#111114]" />}>
           <VerifyEmailInner />
         </Suspense>
       </div>

@@ -1,161 +1,91 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Cpu, Database, FileCheck2, Fingerprint, Layers, Upload } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/marketing/Navbar";
 import { Footer } from "@/components/marketing/Footer";
-import { SparkStar, TapeStrip } from "@/components/y2k/ZineGraphics";
+import { EditorialReveal, HairlineRule } from "@/components/editorial/MotionPrimitives";
 
 const STAGES = [
   {
-    num: "01",
-    icon: Upload,
-    accent: "#FF168C",
-    title: "Ingestion, Magic-Byte Validation & Hashing",
-    desc: "Uploaded files are validated against binary headers (never trusting client MIME labels), scanned via optional ClamAV INSTREAM hooks, hashed with SHA-256 and SHA-512, and stored privately per organization.",
-    details: ["Rejects PE/ELF/Mach-O executables", "Strict size limits per tier", "Randomized private storage keys"],
+    step: "01",
+    title: "Validated Ingestion & Hashing",
+    detail:
+      "Uploaded assets (JPG, PNG, WEBP, MP4, MOV, MP3, WAV, PDF, TXT) are verified against magic bytes, size limits, and optional ClamAV hooks before computing SHA-256 and SHA-512 fingerprints.",
   },
   {
-    num: "02",
-    icon: Cpu,
-    accent: "#B5FF00",
-    title: "Modality Identification & Pipeline Dispatch",
-    desc: "Automatically routes image, video, audio, PDF document, or plain text payloads into dedicated forensic pipelines while recording explicit AnalysisJob execution latency.",
-    details: ["Image: EXIF + ELA + 2D-FFT + Noise", "Video: OpenCV Keyframes + Temporal", "Audio: Mutagen + STFT Spectrogram"],
+    step: "02",
+    title: "Modality Signal Forensics",
+    detail:
+      "Files route automatically to deterministic and calibrated ML pipelines: ELA + 2D-FFT + Laplacian noise for images, keyframe & facial continuity for video, STFT + 13-band DCT cepstral scoring for audio, and stylometry + PDF revision audits for documents.",
   },
   {
-    num: "03",
-    icon: Fingerprint,
-    accent: "#142DFF",
-    title: "C2PA & XMP Provenance Inspection",
-    desc: "Independently scans JUMBF C2PA Content Credentials, IPTC DigitalSourceType assertions, and XMP CreatorTool edit histories. Validates cryptographic signatures where c2pa-python is enabled.",
-    details: ["Separates provenance from tampering", "Missing C2PA never equals fake", "Preserves XMP stEvt edit history"],
+    step: "03",
+    title: "Cryptographic Provenance (C2PA)",
+    detail:
+      "PROOFAI validates embedded C2PA X.509 manifests via c2pa-python alongside binary JUMBF/APP11/caBX container scans, XMP edit history, and IPTC DigitalSourceType assertions.",
   },
   {
-    num: "04",
-    icon: Database,
-    accent: "#FFE600",
-    title: "Contextual Claim Extraction & Source Linking",
-    desc: "Deterministic NLP extracts quantitative, temporal, and attributed claims along with URL/DOI citations. Queries configured fact-check APIs or accepts analyst-linked primary references.",
-    details: ["Google Fact Check / Tavily / Brave", "Unverified claims stay UNABLE_TO_VERIFY", "Every conclusion links to sources"],
+    step: "04",
+    title: "Contextual Claim Verification",
+    detail:
+      "Factual claims extracted from text and PDFs are queried against public Wikipedia MediaWiki and Crossref Scholarly APIs plus optional Fact-Check connectors—never assuming unverified claims are false.",
   },
   {
-    num: "05",
-    icon: Layers,
-    accent: "#E51B32",
-    title: "4-Pillar Unified Evidence Aggregation",
-    desc: "Evaluates Detection, Metadata, Provenance, and Contextual pillars via transparent epistemic rules rather than blindly averaging incompatible probabilities.",
-    details: ["7 distinct epistemic states", "Confidence bands & structured reasoning", "Logs UNAVAILABLE neural models honestly"],
-  },
-  {
-    num: "06",
-    icon: FileCheck2,
-    accent: "#F1EEE8",
-    title: "Cryptographically Hashed Forensic Report",
-    desc: "Generates structured ReportLab PDF dossiers and JSON snapshots containing file hashes, model versions, timings, observations, and methodological limitations.",
-    details: ["SHA-256 hashed PDF & JSON exports", "Versioned report archive per case", "Full organization audit log trail"],
+    step: "05",
+    title: "Unified Evidence Engine & Signed Export",
+    detail:
+      "Detection, metadata, provenance, and contextual pillars remain strictly separated rather than blindly averaged, producing auditable SHA-256 PDF & JSON dossiers with direct Gmail delivery.",
   },
 ];
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen bg-[#080808] text-[#F1EEE8]">
-      <Navbar />
+    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA]">
+      <Navbar theme="dark" />
 
-      <main className="xerox-noise mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center gap-3">
-          <TapeStrip label="02 // TECHNICAL METHODOLOGY" className="-rotate-1" />
-          <SparkStar className="h-7 w-7" fill="#B5FF00" />
-        </div>
-        <h1 className="mt-5 font-display text-5xl uppercase leading-[0.9] text-[#F1EEE8] text-misregister sm:text-7xl">
-          HOW PROOFAI INVESTIGATES DIGITAL CONTENT.
-        </h1>
-        <p className="mt-4 max-w-2xl border-l-4 border-[#FF168C] pl-4 text-base text-[#D2CEC8]">
-          An auditable 6-stage forensic pipeline engineered to produce defensible digital evidence
-          instead of opaque probability guesses.
-        </p>
-
-        {/* Schematic Ribbon */}
-        <div className="mt-10 border-2 border-[#B5FF00] bg-[#0D0E0A] p-5 shadow-[7px_7px_0px_#142DFF]">
-          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#B5FF00]">
-            END-TO-END SIGNAL FLOW
+      <main className="mx-auto max-w-[1360px] px-6 py-20 sm:px-10 md:py-28">
+        <div className="max-w-3xl">
+          <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#71717A]">
+            Investigation Pipeline
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-6">
-            {[
-              "Upload & Hash",
-              "Modality Router",
-              "Signal Forensics",
-              "C2PA Provenance",
-              "Claim Context",
-              "Unified Report",
-            ].map((node, i) => (
-              <div
-                key={node}
-                className="border-2 border-[#F1EEE8]/20 bg-[#080808] px-3 py-4 text-center"
-              >
-                <div className="font-mono text-[10px] font-bold text-[#FF168C]">STAGE 0{i + 1}</div>
-                <div className="mt-1 font-display text-lg uppercase text-[#F1EEE8]">{node}</div>
-              </div>
-            ))}
-          </div>
+          <h1 className="mt-4 font-display text-4xl font-medium leading-[1.02] tracking-[-0.03em] sm:text-6xl">
+            Five auditable stages from ingestion to dossier.
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A1A1AA]">
+            Every module records its exact model version, runtime duration, structured observations,
+            and epistemic limitations.
+          </p>
         </div>
 
-        <div className="mt-12 space-y-6">
-          {STAGES.map((stage) => {
-            const Icon = stage.icon;
-            return (
-              <div
-                key={stage.num}
-                className="grid grid-cols-1 gap-6 border-2 border-[#F1EEE8]/25 bg-[#0E0E11] p-6 lg:grid-cols-12 hover:border-[#F1EEE8]"
-              >
-                <div className="lg:col-span-7">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="inline-flex h-10 w-10 items-center justify-center border-2 border-[#080808] text-[#080808]"
-                      style={{ backgroundColor: stage.accent }}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="font-mono text-xs font-bold uppercase text-[#FFE600]">
-                      STAGE {stage.num}
-                    </span>
-                  </div>
-                  <h2 className="mt-3 font-display text-2xl uppercase tracking-wide text-[#F1EEE8] sm:text-3xl">
-                    {stage.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#A8A5A2]">{stage.desc}</p>
-                </div>
-                <div className="flex flex-col justify-center border-2 border-white/10 bg-[#080808] p-4 lg:col-span-5">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#B5FF00]">
-                    ENGINEERING CONTROLS
-                  </div>
-                  <ul className="mt-3 space-y-2 font-mono text-xs text-[#F1EEE8]">
-                    {stage.details.map((d) => (
-                      <li key={d} className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF168C]" />
-                        <span>{d}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+        <HairlineRule className="my-16" />
+
+        <div className="divide-y divide-white/[0.08]">
+          {STAGES.map((s, idx) => (
+            <EditorialReveal
+              key={s.step}
+              delay={idx * 0.05}
+              className="grid grid-cols-1 gap-6 py-10 md:grid-cols-12"
+            >
+              <div className="font-mono text-xs text-[#71717A] md:col-span-2">{s.step}</div>
+              <div className="md:col-span-4">
+                <h2 className="font-display text-xl font-medium text-[#FAFAFA]">{s.title}</h2>
               </div>
-            );
-          })}
+              <div className="text-sm leading-relaxed text-[#A1A1AA] md:col-span-6">{s.detail}</div>
+            </EditorialReveal>
+          ))}
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-2 border-[#080808] bg-[#FFE600] p-6 text-[#080808] shadow-[8px_8px_0px_#FF168C]">
-          <span className="font-mono text-xs font-bold uppercase tracking-[0.12em]">
-            EVERY STAGE LOGS EXECUTION LATENCY, MODEL VERSION &amp; LIMITATIONS IN POSTGRESQL.
-          </span>
+        <div className="mt-16 flex justify-start">
           <Link
-            href="/auth/register"
-            className="inline-flex items-center gap-2 border-2 border-[#080808] bg-[#080808] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#B5FF00] hover:bg-[#142DFF] hover:text-[#F1EEE8]"
+            href="/dashboard/new"
+            className="inline-flex items-center gap-2 border border-[#FAFAFA] bg-[#FAFAFA] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#09090B] transition-colors hover:bg-transparent hover:text-[#FAFAFA]"
           >
-            Run a Live Investigation <ArrowRight className="h-4 w-4" />
+            Run an Investigation <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </main>
 
-      <Footer />
+      <Footer theme="dark" />
     </div>
   );
 }

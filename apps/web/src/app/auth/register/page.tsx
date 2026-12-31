@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { ProofLogo } from "@/components/brand/ProofLogo";
-import { SparkStar, TapeStrip } from "@/components/y2k/ZineGraphics";
 import { apiFetch, ApiError, AuthMeResponse } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
@@ -52,57 +51,57 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="xerox-noise relative flex min-h-screen flex-col justify-center overflow-hidden bg-[#080808] px-4 py-12">
-      <div
-        aria-hidden="true"
-        className="halftone-blue pointer-events-none absolute -left-12 top-0 h-full w-1/3 opacity-25"
-      />
-      <div className="relative mx-auto w-full max-w-md">
-        <div className="mb-7 text-center">
+    <div className="flex min-h-screen flex-col justify-center bg-[#09090B] px-6 py-12 text-[#FAFAFA]">
+      <div className="mx-auto w-full max-w-md">
+        <div className="mb-10">
           <Link href="/" className="inline-block">
-            <ProofLogo size="lg" />
+            <ProofLogo size="md" />
           </Link>
-          <div className="mt-4 flex items-center justify-center gap-2">
-            <TapeStrip label="PROVISION ISOLATED LAB WORKSPACE" className="rotate-1" />
-            <SparkStar className="h-6 w-6" fill="#FF168C" />
-          </div>
+          <h1 className="mt-8 font-display text-3xl font-medium tracking-[-0.025em]">
+            Create workspace
+          </h1>
+          <p className="mt-2 text-sm text-[#A1A1AA]">
+            Provision an isolated digital authenticity workspace.
+          </p>
         </div>
 
-        <div className="border-2 border-[#F1EEE8] bg-[#0D0D10] p-7 shadow-[8px_8px_0px_#B5FF00]">
+        <div className="border border-white/[0.1] bg-[#111114] p-7">
           {devVerifyToken || verificationSent ? (
-            <div className="space-y-4">
-              <div className="flex items-start gap-2.5 border-2 border-[#B5FF00] bg-[#B5FF00]/10 p-4 font-mono text-xs text-[#F1EEE8]">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B5FF00]" />
+            <div className="space-y-5">
+              <div className="flex items-start gap-2.5 border border-emerald-500/35 bg-emerald-500/10 p-4 text-xs text-emerald-100">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                 <div>
-                  <div className="font-bold uppercase text-[#B5FF00]">Workspace Provisioned</div>
-                  <p className="mt-1 font-sans text-[#D2CEC8]">
+                  <div className="font-medium text-white">Workspace provisioned</div>
+                  <p className="mt-1 text-emerald-200/80">
                     {verificationSent
                       ? `A verification email has been sent to ${email}. Check your inbox to verify your account, or enter the forensic console now.`
-                      : "Your account is active. Verify your email using the local token below or enter the forensic console immediately."}
+                      : "Your account is active. Verify your email using the local token below or enter the console immediately."}
                   </p>
                 </div>
               </div>
               {devVerifyToken && (
-                <div className="border-2 border-white/15 bg-[#080808] p-3">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFE600]">
+                <div className="border border-white/10 bg-[#09090B] p-3">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#71717A]">
                     Local Verification Token
                   </div>
-                  <div className="mt-1 break-all font-mono text-xs text-[#F1EEE8]">{devVerifyToken}</div>
+                  <div className="mt-1 break-all font-mono text-xs text-[#FAFAFA]">
+                    {devVerifyToken}
+                  </div>
                 </div>
               )}
               <div className="flex flex-col gap-2.5">
                 {devVerifyToken && (
                   <Link
                     href={`/auth/verify-email?token=${encodeURIComponent(devVerifyToken)}`}
-                    className="border-2 border-[#B5FF00] bg-[#B5FF00]/15 px-4 py-2.5 text-center font-mono text-xs font-bold uppercase text-[#B5FF00] hover:bg-[#B5FF00] hover:text-[#080808]"
+                    className="border border-white/20 px-4 py-2.5 text-center text-xs font-medium uppercase tracking-[0.14em] text-[#FAFAFA] hover:border-[#FAFAFA]"
                   >
-                    Verify Email Address Now
+                    Verify Email Now
                   </Link>
                 )}
                 <button
                   type="button"
                   onClick={() => router.push("/dashboard")}
-                  className="inline-flex items-center justify-center gap-2 border-2 border-[#080808] bg-[#FF168C] px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#080808]"
+                  className="inline-flex items-center justify-center gap-2 border border-[#FAFAFA] bg-[#FAFAFA] px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#09090B]"
                 >
                   Continue to Console <ArrowRight className="h-3.5 w-3.5" />
                 </button>
@@ -111,14 +110,17 @@ export default function RegisterPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="flex items-start gap-2.5 border-2 border-[#E51B32] bg-[#E51B32]/15 p-3 font-mono text-xs text-[#F1EEE8]">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E51B32]" />
+                <div className="flex items-start gap-2.5 border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-200">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
                   <span>{error}</span>
                 </div>
               )}
 
               <div>
-                <label htmlFor="fullName" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFE600]">
+                <label
+                  htmlFor="fullName"
+                  className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]"
+                >
                   Full Name
                 </label>
                 <input
@@ -129,12 +131,15 @@ export default function RegisterPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Elena Vance"
-                  className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#B5FF00] focus:outline-none"
+                  className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder-[#52525B] focus:border-[#FAFAFA] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="email" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFE600]">
+                <label
+                  htmlFor="email"
+                  className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]"
+                >
                   Work Email
                 </label>
                 <input
@@ -144,27 +149,33 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="analyst@organization.com"
-                  className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#B5FF00] focus:outline-none"
+                  className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder-[#52525B] focus:border-[#FAFAFA] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="orgName" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFE600]">
-                  Organization / Desk <span className="text-[#A8A5A2]">(optional)</span>
+                <label
+                  htmlFor="orgName"
+                  className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]"
+                >
+                  Organization <span className="text-[#71717A]">(optional)</span>
                 </label>
                 <input
                   id="orgName"
                   type="text"
                   value={orgName}
                   onChange={(e) => setOrgName(e.target.value)}
-                  placeholder="Vance Digital Forensics"
-                  className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#B5FF00] focus:outline-none"
+                  placeholder="Digital Verification Desk"
+                  className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder-[#52525B] focus:border-[#FAFAFA] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="password" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFE600]">
-                  Password <span className="text-[#A8A5A2]">(min. 10 chars)</span>
+                <label
+                  htmlFor="password"
+                  className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]"
+                >
+                  Password <span className="text-[#71717A]">(min. 10 chars)</span>
                 </label>
                 <input
                   id="password"
@@ -174,14 +185,14 @@ export default function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Strong passphrase"
-                  className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#B5FF00] focus:outline-none"
+                  className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder-[#52525B] focus:border-[#FAFAFA] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="punk-shadow-pink mt-2 inline-flex w-full items-center justify-center gap-2 border-2 border-[#080808] bg-[#B5FF00] px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#080808] disabled:opacity-60"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 border border-[#FAFAFA] bg-[#FAFAFA] px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#09090B] transition-colors hover:bg-transparent hover:text-[#FAFAFA] disabled:opacity-50"
               >
                 {submitting ? (
                   <>
@@ -189,17 +200,17 @@ export default function RegisterPage() {
                   </>
                 ) : (
                   <>
-                    Create Analyst Account <ArrowRight className="h-4 w-4" />
+                    Create Account <ArrowRight className="h-4 w-4" />
                   </>
                 )}
               </button>
             </form>
           )}
 
-          <div className="mt-6 border-t border-white/15 pt-5 text-center font-mono text-xs text-[#A8A5A2]">
-            ALREADY REGISTERED?{" "}
-            <Link href="/auth/login" className="font-bold text-[#B5FF00] hover:text-[#FFE600]">
-              SIGN IN &rarr;
+          <div className="mt-6 border-t border-white/[0.08] pt-5 text-center text-xs text-[#A1A1AA]">
+            Already registered?{" "}
+            <Link href="/auth/login" className="font-medium text-[#FAFAFA] underline-offset-4 hover:underline">
+              Sign in
             </Link>
           </div>
         </div>

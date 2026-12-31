@@ -2,69 +2,54 @@ import React from "react";
 
 interface ProofLogoProps {
   size?: "sm" | "md" | "lg";
-  showTagline?: boolean;
   inverted?: boolean;
 }
 
-export function ProofLogo({
-  size = "md",
-  showTagline = false,
-  inverted = false,
-}: ProofLogoProps) {
-  const iconDim = size === "sm" ? 26 : size === "lg" ? 40 : 32;
+export function ProofLogo({ size = "md", inverted = false }: ProofLogoProps) {
+  const iconDim = size === "sm" ? 18 : size === "lg" ? 26 : 20;
   const textClass =
     size === "sm"
-      ? "text-lg"
+      ? "text-[13px] tracking-[0.18em]"
       : size === "lg"
-      ? "text-3xl"
-      : "text-2xl";
+      ? "text-lg tracking-[0.2em]"
+      : "text-sm tracking-[0.18em]";
+
+  const strokeColor = inverted ? "#0A0A0A" : "#FAFAFA";
 
   return (
-    <div className="group inline-flex items-center gap-2.5 select-none">
-      <div className="relative shrink-0">
-        <span
-          className="absolute inset-0 translate-x-[3px] translate-y-[3px] bg-[#142DFF] transition-transform duration-150 group-hover:translate-x-[4px] group-hover:translate-y-[4px]"
-          aria-hidden="true"
+    <div className="inline-flex items-center gap-2.5 select-none">
+      <svg
+        width={iconDim}
+        height={iconDim}
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        <rect
+          x="2"
+          y="2"
+          width="20"
+          height="20"
+          stroke={strokeColor}
+          strokeWidth="1.5"
         />
-        <svg
-          width={iconDim}
-          height={iconDim}
-          viewBox="0 0 64 64"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-          className="relative border-2 border-[#080808] bg-[#FF168C]"
-        >
-          <path
-            d="M32 7C34.5 22 42 29.5 57 32C42 34.5 34.5 42 32 57C29.5 42 22 34.5 7 32C22 29.5 29.5 22 32 7Z"
-            fill="#080808"
-          />
-          <circle cx="32" cy="32" r="6" fill="#B5FF00" />
-          <path
-            d="M32 16V23M32 41V48M16 32H23M41 32H48"
-            stroke="#FFE600"
-            strokeWidth="2.5"
-          />
-        </svg>
-      </div>
-      <div className="flex flex-col leading-none">
-        <span
-          className={`font-display uppercase tracking-[0.06em] ${textClass} ${
-            inverted ? "text-[#080808]" : "text-[#F1EEE8]"
-          } text-misregister-sm`}
-        >
-          PROOF<span className="text-[#FF168C]">AI</span>
-        </span>
-        {showTagline && (
-          <span
-            className={`mt-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] ${
-              inverted ? "text-[#080808]/75" : "text-[#B5FF00]"
-            }`}
-          >
-            FORENSIC LAB // ISSUE 01
-          </span>
-        )}
-      </div>
+        <path
+          d="M12 6.5V17.5M6.5 12H17.5"
+          stroke={strokeColor}
+          strokeWidth="1.25"
+          strokeOpacity="0.45"
+        />
+        <rect x="9.5" y="9.5" width="5" height="5" fill={strokeColor} />
+      </svg>
+      <span
+        className={`font-display font-semibold uppercase ${textClass} ${
+          inverted ? "text-[#0A0A0A]" : "text-[#FAFAFA]"
+        }`}
+      >
+        PROOFAI
+      </span>
     </div>
   );
 }

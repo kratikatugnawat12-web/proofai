@@ -2,37 +2,29 @@ import React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ProofLogo } from "@/components/brand/ProofLogo";
-import { ComicBurst, SparkStar } from "@/components/y2k/ZineGraphics";
 
-export default function NotFound() {
+export default function NotFoundPage() {
   return (
-    <div className="xerox-noise flex min-h-screen flex-col items-center justify-center bg-[#080808] px-4 text-center">
-      <ProofLogo size="lg" />
-      <div className="mt-6 flex items-center gap-4">
-        <SparkStar className="h-9 w-9" fill="#B5FF00" />
-        <ComicBurst className="h-24 w-24" fill="#FF168C" label="HTTP 404" textColor="#FFE600" />
-        <SparkStar className="h-9 w-9" fill="#142DFF" />
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#09090B] px-6 text-center text-[#FAFAFA]">
+      <Link href="/">
+        <ProofLogo size="md" />
+      </Link>
+      <div className="mt-10 font-mono text-xs uppercase tracking-[0.2em] text-[#71717A]">
+        Error 404
       </div>
-      <h1 className="mt-4 font-display text-5xl uppercase text-[#F1EEE8] text-misregister sm:text-6xl">
-        RECORD NOT FOUND.
+      <h1 className="mt-3 font-display text-4xl font-medium tracking-[-0.03em] sm:text-5xl">
+        Page not found.
       </h1>
-      <p className="mt-2 max-w-md font-mono text-xs uppercase text-[#A8A5A2]">
-        The requested route or investigation artifact does not exist or has been permanently purged.
+      <p className="mt-4 max-w-md text-sm text-[#A1A1AA]">
+        The requested route does not exist or has been moved.
       </p>
-      <div className="mt-7 flex flex-wrap justify-center gap-3">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 border-2 border-[#F1EEE8] px-5 py-2.5 font-mono text-xs font-bold uppercase text-[#F1EEE8] hover:bg-[#FF168C] hover:text-[#080808]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Return Home
-        </Link>
-        <Link
-          href="/dashboard"
-          className="punk-shadow-pink border-2 border-[#080808] bg-[#B5FF00] px-5 py-2.5 font-mono text-xs font-bold uppercase text-[#080808]"
-        >
-          Open Console &rarr;
-        </Link>
-      </div>
+      <Link
+        href="/"
+        className="mt-8 inline-flex items-center gap-2 border border-[#FAFAFA] px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#FAFAFA] transition-colors hover:bg-[#FAFAFA] hover:text-[#09090B]"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Return to PROOFAI
+      </Link>
     </div>
   );
 }

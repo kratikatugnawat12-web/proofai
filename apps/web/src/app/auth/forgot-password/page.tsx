@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Mail } from "lucide-react";
 import { ProofLogo } from "@/components/brand/ProofLogo";
-import { TapeStrip } from "@/components/y2k/ZineGraphics";
 import { apiFetch, ApiError } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
@@ -34,35 +33,38 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="xerox-noise flex min-h-screen flex-col justify-center bg-[#080808] px-4 py-12">
+    <div className="flex min-h-screen flex-col justify-center bg-[#09090B] px-6 py-12 text-[#FAFAFA]">
       <div className="mx-auto w-full max-w-md">
-        <div className="mb-7 text-center">
+        <div className="mb-10">
           <Link href="/" className="inline-block">
-            <ProofLogo size="lg" />
+            <ProofLogo size="md" />
           </Link>
-          <div className="mt-4">
-            <TapeStrip label="CREDENTIAL RECOVERY" className="-rotate-1" />
-          </div>
+          <h1 className="mt-8 font-display text-3xl font-medium tracking-[-0.025em]">
+            Reset password
+          </h1>
+          <p className="mt-2 text-sm text-[#A1A1AA]">
+            Enter your account email to receive recovery instructions.
+          </p>
         </div>
 
-        <div className="border-2 border-[#F1EEE8] bg-[#0D0D10] p-7 shadow-[8px_8px_0px_#142DFF]">
+        <div className="border border-white/[0.1] bg-[#111114] p-7">
           {result ? (
             <div className="space-y-4">
-              <div className="flex items-start gap-2.5 border-2 border-[#B5FF00] bg-[#B5FF00]/10 p-4 text-xs text-[#F1EEE8]">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B5FF00]" />
+              <div className="flex items-start gap-2.5 border border-emerald-500/35 bg-emerald-500/10 p-4 text-xs text-emerald-100">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                 <span>{result.message}</span>
               </div>
               {result.dev_reset_token && (
-                <div className="space-y-2 border-2 border-white/15 bg-[#080808] p-3">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFE600]">
+                <div className="space-y-2 border border-white/10 bg-[#09090B] p-3">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#71717A]">
                     Development Reset Token
                   </div>
-                  <div className="break-all font-mono text-xs text-[#F1EEE8]">
+                  <div className="break-all font-mono text-xs text-[#FAFAFA]">
                     {result.dev_reset_token}
                   </div>
                   <Link
                     href={`/auth/reset-password?token=${encodeURIComponent(result.dev_reset_token)}`}
-                    className="mt-2 inline-block font-mono text-xs font-bold uppercase text-[#FF168C] hover:text-[#FFE600]"
+                    className="mt-2 inline-block font-mono text-xs uppercase text-[#3B82F6] hover:underline"
                   >
                     Open Reset Form &rarr;
                   </Link>
@@ -72,12 +74,15 @@ export default function ForgotPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="border-2 border-[#E51B32] bg-[#E51B32]/15 p-3 font-mono text-xs text-[#F1EEE8]">
+                <div className="border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-200">
                   {error}
                 </div>
               )}
               <div>
-                <label htmlFor="email" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFE600]">
+                <label
+                  htmlFor="email"
+                  className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]"
+                >
                   Account Email
                 </label>
                 <input
@@ -87,13 +92,13 @@ export default function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="analyst@organization.com"
-                  className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#FF168C] focus:outline-none"
+                  className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder-[#52525B] focus:border-[#FAFAFA] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="punk-shadow-pink inline-flex w-full items-center justify-center gap-2 border-2 border-[#080808] bg-[#FFE600] px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#080808] disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 border border-[#FAFAFA] bg-[#FAFAFA] px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#09090B] transition-colors hover:bg-transparent hover:text-[#FAFAFA] disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
                 Send Reset Instructions
@@ -101,9 +106,9 @@ export default function ForgotPasswordPage() {
             </form>
           )}
 
-          <div className="mt-6 border-t border-white/15 pt-4 text-center font-mono text-xs">
-            <Link href="/auth/login" className="text-[#B5FF00] hover:text-[#FF168C]">
-              RETURN TO SIGN IN &rarr;
+          <div className="mt-6 border-t border-white/[0.08] pt-5 text-center text-xs text-[#A1A1AA]">
+            <Link href="/auth/login" className="hover:text-[#FAFAFA]">
+              Return to sign in
             </Link>
           </div>
         </div>

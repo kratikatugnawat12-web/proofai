@@ -3,9 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2, Lock } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import { ProofLogo } from "@/components/brand/ProofLogo";
-import { SparkStar, TapeStrip } from "@/components/y2k/ZineGraphics";
 import { apiFetch, ApiError, AuthMeResponse } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
@@ -36,33 +35,34 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="xerox-noise relative flex min-h-screen flex-col justify-center overflow-hidden bg-[#080808] px-4 py-12">
-      <div
-        aria-hidden="true"
-        className="halftone-pink pointer-events-none absolute -right-12 top-0 h-full w-1/3 opacity-20"
-      />
-      <div className="relative mx-auto w-full max-w-md">
-        <div className="mb-7 text-center">
+    <div className="flex min-h-screen flex-col justify-center bg-[#09090B] px-6 py-12 text-[#FAFAFA]">
+      <div className="mx-auto w-full max-w-md">
+        <div className="mb-10">
           <Link href="/" className="inline-block">
-            <ProofLogo size="lg" />
+            <ProofLogo size="md" />
           </Link>
-          <div className="mt-4 flex items-center justify-center gap-2">
-            <TapeStrip label="ANALYST ACCESS // LAB LOGIN" className="-rotate-1" />
-            <SparkStar className="h-6 w-6" fill="#FFE600" />
-          </div>
+          <h1 className="mt-8 font-display text-3xl font-medium tracking-[-0.025em]">
+            Sign in to PROOFAI
+          </h1>
+          <p className="mt-2 text-sm text-[#A1A1AA]">
+            Access your forensic investigation workspace.
+          </p>
         </div>
 
-        <div className="border-2 border-[#F1EEE8] bg-[#0D0D10] p-7 shadow-[8px_8px_0px_#FF168C]">
-          <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="border border-white/[0.1] bg-[#111114] p-7">
+          <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="flex items-start gap-2.5 border-2 border-[#E51B32] bg-[#E51B32]/15 p-3 font-mono text-xs text-[#F1EEE8]">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E51B32]" />
+              <div className="flex items-start gap-2.5 border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
                 <span>{error}</span>
               </div>
             )}
 
             <div>
-              <label htmlFor="email" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#B5FF00]">
+              <label
+                htmlFor="email"
+                className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]"
+              >
                 Work Email
               </label>
               <input
@@ -73,18 +73,21 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="analyst@organization.com"
-                className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#FF168C] focus:outline-none"
+                className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder-[#52525B] focus:border-[#FAFAFA] focus:outline-none"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between">
-                <label htmlFor="password" className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#B5FF00]">
+                <label
+                  htmlFor="password"
+                  className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]"
+                >
                   Password
                 </label>
                 <Link
                   href="/auth/forgot-password"
-                  className="font-mono text-[11px] uppercase text-[#FFE600] hover:text-[#FF168C]"
+                  className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#71717A] hover:text-[#FAFAFA]"
                 >
                   Forgot password?
                 </Link>
@@ -97,14 +100,14 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="mt-1.5 w-full border-2 border-white/20 bg-[#080808] px-3.5 py-2.5 font-mono text-sm text-[#F1EEE8] placeholder-[#A8A5A2]/50 focus:border-[#FF168C] focus:outline-none"
+                className="mt-2 w-full border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder-[#52525B] focus:border-[#FAFAFA] focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="punk-shadow-blue mt-2 inline-flex w-full items-center justify-center gap-2 border-2 border-[#080808] bg-[#B5FF00] px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#080808] disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 border border-[#FAFAFA] bg-[#FAFAFA] px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#09090B] transition-colors hover:bg-transparent hover:text-[#FAFAFA] disabled:opacity-50"
             >
               {submitting ? (
                 <>
@@ -112,16 +115,16 @@ export default function LoginPage() {
                 </>
               ) : (
                 <>
-                  <Lock className="h-4 w-4" /> Sign In <ArrowRight className="h-4 w-4" />
+                  Sign In <ArrowRight className="h-4 w-4" />
                 </>
               )}
             </button>
           </form>
 
-          <div className="mt-6 border-t border-white/15 pt-5 text-center font-mono text-xs text-[#A8A5A2]">
-            NEW TO PROOFAI?{" "}
-            <Link href="/auth/register" className="font-bold text-[#FF168C] hover:text-[#FFE600]">
-              CREATE ANALYST WORKSPACE &rarr;
+          <div className="mt-6 border-t border-white/[0.08] pt-5 text-center text-xs text-[#A1A1AA]">
+            New to PROOFAI?{" "}
+            <Link href="/auth/register" className="font-medium text-[#FAFAFA] underline-offset-4 hover:underline">
+              Create an account
             </Link>
           </div>
         </div>
