@@ -363,9 +363,9 @@ export default function AboutPortfolioPage() {
                   >
                     {/* Visual Architectural Preview */}
                     <div
-                      className={`relative overflow-hidden border-b border-[#E4E4E7] bg-[#09090B] p-8 text-[#FAFAFA] ${
+                      className={`relative overflow-hidden border-b border-[#E4E4E7] p-8 ${
                         isFeatured
-                          ? "flex flex-col justify-between lg:col-span-5 lg:border-b-0 lg:border-r"
+                          ? "flex flex-col justify-between bg-[#09090B] text-[#FAFAFA] lg:col-span-5 lg:border-b-0 lg:border-r"
                           : "bg-[#F4F4F5] text-[#0A0A0A]"
                       }`}
                     >

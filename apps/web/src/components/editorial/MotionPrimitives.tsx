@@ -20,8 +20,8 @@ export function EditorialReveal({
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.65, delay, ease: SWISS_EASE }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.6, delay, ease: SWISS_EASE }}
       className={className}
     >
       {children}
@@ -63,8 +63,8 @@ export function HairlineRule({
     <motion.div
       initial={{ scaleX: 0 }}
       whileInView={{ scaleX: 1 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.85, ease: SWISS_EASE }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.8, ease: SWISS_EASE }}
       style={{ transformOrigin: "left center" }}
       className={`h-px w-full ${light ? "bg-[#E4E4E7]" : "bg-white/[0.1]"} ${className}`}
     />
